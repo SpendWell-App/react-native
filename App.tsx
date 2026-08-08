@@ -1,20 +1,77 @@
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 
-export default function App() {
+import RootNavigator from './src/navigation/RootNavigator';
+import { darkTheme } from './src/constants/colors';
+import { useAccountsStore } from './src/stores/useAccountsStore';
+import { useCategoriesStore } from './src/stores/useCategoriesStore';
+import { useTransactionsStore } from './src/stores/useTransactionsStore';
+import { useRecurringStore } from './src/stores/useRecurringStore';
+import { useSettingsStore } from './src/stores/useSettingsStore';
+import { makeThemedStyles } from './src/theme/themedStyles';
+import { useTheme } from './src/theme/useTheme';
+
+function App() {
+  const [ready, setReady] = useState(false);
+  const theme = useTheme();
+  const styles = themedStyles(theme);
+  const isDark = theme === darkTheme;
+
+  useEffect(() => {
+    async function bootstrap() {
+      await useSettingsStore.getState().hydrate();
+      // Materialize due recurring transactions before hydrating.
+      await useRecurringStore.getState().processDue();
+      await Promise.all([
+        useAccountsStore.getState().hydrate(),
+        useCategoriesStore.getState().hydrate(),
+        useTransactionsStore.getState().hydrate(),
+        useRecurringStore.getState().hydrate(),
+      ]);
+      setReady(true);
+    }
+    bootstrap();
+  }, []);
+
+  const navTheme = {
+    ...(isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(isDark ? DarkTheme : DefaultTheme).colors,
+      primary: theme.primary,
+      background: theme.background,
+      card: theme.surface,
+      text: theme.text,
+      border: theme.border,
+    },
+  };
+
+  if (!ready) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <NavigationContainer theme={navTheme}>
+        <RootNavigator />
+      </NavigationContainer>
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
+export default App;
+
+const themedStyles = makeThemedStyles((theme) => ({
+  loading: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    backgroundColor: theme.background,
   },
-});
+}));

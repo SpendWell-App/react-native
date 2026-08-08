@@ -1,0 +1,219 @@
+import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import Button from '../../../components/ui/Button';
+import Card from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import IconSymbol from '../../../components/ui/IconSymbol';
+import AccountCard from '../../accounts/components/AccountCard';
+import { useAccountBalances } from '../../accounts/hooks/useAccountBalances';
+import { useDueSoon } from '../../recurring/hooks/useDueSoon';
+import TransactionListItem from '../../transactions/components/TransactionListItem';
+import { makeThemedStyles } from '../../../theme/themedStyles';
+import { useTheme } from '../../../theme/useTheme';
+import { useTransactionsStore } from '../../../stores/useTransactionsStore';
+import { formatMinor } from '../../../utils/currency';
+import { formatDate } from '../../../utils/date';
+import type { RootStackNavigationProp, TabScreenProps } from '../../../types';
+
+type Props = TabScreenProps<'Dashboard'>;
+
+function DashboardScreen({ navigation }: Props) {
+  const theme = useTheme();
+  const styles = themedStyles(theme);
+  const accountsWithBalance = useAccountBalances().filter(
+    (item) => !item.account.isArchived,
+  );
+  const dueSoon = useDueSoon();
+  const transactions = useTransactionsStore((state) => state.transactions);
+  const recent = transactions.slice(0, 5);
+  const rootNavigation = navigation.getParent<RootStackNavigationProp>();
+  const totalMinor = accountsWithBalance.reduce(
+    (sum, item) => sum + item.balanceMinor,
+    0,
+  );
+
+  if (accountsWithBalance.length === 0) {
+    return (
+      <View style={styles.screen}>
+        <EmptyState
+          title="Welcome!"
+          message="Add your first account to start tracking your money."
+        />
+        <View style={styles.emptyAction}>
+          <Button
+            title="Add account"
+            onPress={() => rootNavigation?.navigate('ManageAccount')}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Card>
+        <Text style={styles.totalLabel}>Total balance</Text>
+        <Text style={[styles.totalAmount, totalMinor < 0 && styles.totalNegative]}>
+          {formatMinor(totalMinor)}
+        </Text>
+      </Card>
+
+      <View style={styles.actions}>
+        <View style={styles.actionButton}>
+          <Button
+            title="Add transaction"
+            onPress={() => rootNavigation?.navigate('ManageTransaction')}
+          />
+        </View>
+        <View style={styles.actionButton}>
+          <Button
+            title="Transfer"
+            mode="flat"
+            onPress={() => rootNavigation?.navigate('TransferFunds')}
+          />
+        </View>
+      </View>
+      <View style={styles.actions}>
+        <Pressable
+          onPress={() => rootNavigation?.navigate('ManageAccount')}
+          style={({ pressed }) => [styles.quickLink, pressed && styles.pressed]}
+        >
+          <IconSymbol name="bank-plus" size={18} color={theme.primary} />
+          <Text style={styles.quickLinkLabel}>Add account</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => rootNavigation?.navigate('ManageRecurring')}
+          style={({ pressed }) => [styles.quickLink, pressed && styles.pressed]}
+        >
+          <IconSymbol name="refresh" size={18} color={theme.primary} />
+          <Text style={styles.quickLinkLabel}>Add direct debit</Text>
+        </Pressable>
+      </View>
+
+      <Text style={styles.sectionTitle}>Accounts</Text>
+      {accountsWithBalance.map(({ account, balanceMinor }) => (
+        <AccountCard
+          key={account.id}
+          account={account}
+          balanceMinor={balanceMinor}
+          onPress={() =>
+            rootNavigation?.navigate('ManageAccount', { accountId: account.id })
+          }
+        />
+      ))}
+
+      {dueSoon.length > 0 ? (
+        <>
+          <Text style={styles.sectionTitle}>Due soon</Text>
+          <Card>
+            {dueSoon.map((rule) => (
+              <View key={rule.id} style={styles.dueRow}>
+                <Text style={styles.dueName}>{rule.name}</Text>
+                <Text style={styles.dueMeta}>
+                  {formatDate(rule.nextDueDate)} · {formatMinor(rule.amountMinor)}
+                </Text>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
+      <Text style={styles.sectionTitle}>Recent transactions</Text>
+      {recent.length === 0 ? (
+        <Card>
+          <Text style={styles.dueMeta}>Nothing yet — add your first transaction.</Text>
+        </Card>
+      ) : (
+        recent.map((transaction) => (
+          <TransactionListItem
+            key={transaction.id}
+            transaction={transaction}
+            onPress={() =>
+              navigation.navigate('Transactions', {
+                screen: 'TransactionDetail',
+                params: { transactionId: transaction.id },
+              })
+            }
+          />
+        ))
+      )}
+    </ScrollView>
+  );
+}
+
+export default DashboardScreen;
+
+const themedStyles = makeThemedStyles((theme) => ({
+  screen: {
+    flex: 1,
+    backgroundColor: theme.background,
+  },
+  content: {
+    padding: 16,
+    paddingBottom: 32,
+  },
+  emptyAction: {
+    padding: 24,
+  },
+  totalLabel: {
+    fontSize: 13,
+    color: theme.textMuted,
+  },
+  totalAmount: {
+    fontSize: 28,
+    fontWeight: '700' as const,
+    color: theme.text,
+    marginTop: 2,
+  },
+  totalNegative: {
+    color: theme.expense,
+  },
+  actions: {
+    flexDirection: 'row' as const,
+    gap: 8,
+    marginBottom: 8,
+  },
+  actionButton: {
+    flex: 1,
+  },
+  quickLink: {
+    flex: 1,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: 6,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: theme.surface,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  quickLinkLabel: {
+    fontSize: 13,
+    color: theme.primary,
+  },
+  pressed: {
+    opacity: 0.75,
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '600' as const,
+    color: theme.textMuted,
+    marginTop: 12,
+    marginBottom: 8,
+    textTransform: 'uppercase' as const,
+  },
+  dueRow: {
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    paddingVertical: 4,
+  },
+  dueName: {
+    fontSize: 15,
+    color: theme.text,
+  },
+  dueMeta: {
+    fontSize: 14,
+    color: theme.textMuted,
+  },
+}));

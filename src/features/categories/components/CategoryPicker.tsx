@@ -1,0 +1,68 @@
+import { Pressable, Text, View } from 'react-native';
+
+import { makeThemedStyles } from '../../../theme/themedStyles';
+import { useTheme } from '../../../theme/useTheme';
+import { useCategoriesStore } from '../../../stores/useCategoriesStore';
+
+type CategoryPickerProps = {
+  value: string | null;
+  onChange: (categoryId: string) => void;
+};
+
+function CategoryPicker({ value, onChange }: CategoryPickerProps) {
+  const theme = useTheme();
+  const styles = themedStyles(theme);
+  const categories = useCategoriesStore((state) => state.categories);
+  const parents = categories.filter((category) => !category.parentId);
+
+  return (
+    <View style={styles.row}>
+      {parents.map((parent) => {
+        const children = categories.filter(
+          (category) => category.parentId === parent.id,
+        );
+        return [parent, ...children].map((category) => (
+          <Pressable
+            key={category.id}
+            onPress={() => onChange(category.id)}
+            style={[
+              styles.chip,
+              category.id === value && { backgroundColor: category.colorHex },
+            ]}
+          >
+            <Text
+              style={[styles.label, category.id === value && styles.labelActive]}
+            >
+              {category.parentId ? `${parent.name} › ${category.name}` : category.name}
+            </Text>
+          </Pressable>
+        ));
+      })}
+    </View>
+  );
+}
+
+export default CategoryPicker;
+
+const themedStyles = makeThemedStyles((theme) => ({
+  row: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    gap: 6,
+  },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: theme.surface,
+    borderWidth: 1,
+    borderColor: theme.border,
+  },
+  label: {
+    fontSize: 13,
+    color: theme.text,
+  },
+  labelActive: {
+    color: '#FFFFFF',
+  },
+}));

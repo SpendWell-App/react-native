@@ -1,0 +1,48 @@
+import { create } from 'zustand';
+
+import { api } from '../services';
+import { useRecurringStore } from './useRecurringStore';
+import { useTransactionsStore } from './useTransactionsStore';
+import type { Account, AccountData } from '../types';
+
+type AccountsState = {
+  accounts: Account[];
+  hydrate: () => Promise<void>;
+  addAccount: (data: AccountData) => Promise<void>;
+  updateAccount: (id: string, data: AccountData) => Promise<void>;
+  removeAccount: (id: string) => Promise<void>;
+};
+
+export const useAccountsStore = create<AccountsState>((set) => ({
+  accounts: [],
+
+  async hydrate() {
+    set({ accounts: await api.accounts.list() });
+  },
+
+  async addAccount(data) {
+    const account = await api.accounts.create(data);
+    set((state) => ({ accounts: [...state.accounts, account] }));
+  },
+
+  async updateAccount(id, data) {
+    const updated = await api.accounts.update(id, data);
+    set((state) => ({
+      accounts: state.accounts.map((account) =>
+        account.id === id ? updated : account,
+      ),
+    }));
+  },
+
+  async removeAccount(id) {
+    await api.accounts.remove(id);
+    set((state) => ({
+      accounts: state.accounts.filter((account) => account.id !== id),
+    }));
+    // The service cascades to transactions and recurring rules.
+    await Promise.all([
+      useTransactionsStore.getState().hydrate(),
+      useRecurringStore.getState().hydrate(),
+    ]);
+  },
+}));

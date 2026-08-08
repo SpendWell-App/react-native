@@ -1,0 +1,114 @@
+// ---------- Accounts ----------
+
+export type AccountType = 'bank' | 'cash' | 'card' | 'savings' | 'wallet';
+
+export type Account = {
+  id: string;
+  name: string;
+  type: AccountType;
+  currencyCode: string;
+  initialBalanceMinor: number;
+  colorHex: string;
+  iconName: string;
+  isArchived: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AccountData = Omit<Account, 'id' | 'createdAt' | 'updatedAt'>;
+
+// ---------- Categories ----------
+
+export type Category = {
+  id: string;
+  name: string;
+  parentId: string | null;
+  iconName: string;
+  colorHex: string;
+  monthlyBudgetMinor: number | null;
+  budgetCurrencyCode: string | null;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CategoryData = Omit<Category, 'id' | 'createdAt' | 'updatedAt'>;
+
+// ---------- Transactions ----------
+
+export type TransactionType = 'expense' | 'income' | 'transfer';
+
+export type Split = {
+  id: string;
+  categoryId: string;
+  amountMinor: number;
+  note: string | null;
+};
+
+export type AttachmentStatus = 'placeholder' | 'captured';
+
+export type Attachment = {
+  id: string;
+  kind: 'invoice';
+  uri: string | null;
+  status: AttachmentStatus;
+  createdAt: string;
+};
+
+export type Transaction = {
+  id: string;
+  type: TransactionType;
+  accountId: string;
+  toAccountId: string | null;
+  amountMinor: number;
+  toAmountMinor: number | null;
+  currencyCode: string;
+  categoryId: string | null;
+  splits: Split[];
+  description: string;
+  date: string;
+  recurringRuleId: string | null;
+  attachments: Attachment[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TransactionData = Omit<Transaction, 'id' | 'createdAt' | 'updatedAt'>;
+
+export type TransactionFilter = {
+  accountId?: string;
+  type?: TransactionType;
+  categoryId?: string;
+  from?: string;
+  to?: string;
+};
+
+// ---------- Recurring ----------
+
+export type RecurringKind = 'one_off_debit' | 'direct_debit';
+
+export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export type RecurringRule = {
+  id: string;
+  name: string;
+  kind: RecurringKind;
+  type: 'expense' | 'income';
+  accountId: string;
+  categoryId: string;
+  amountMinor: number;
+  currencyCode: string;
+  frequency: Frequency;
+  interval: number;
+  nextDueDate: string;
+  endDate: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type RecurringRuleData = Omit<RecurringRule, 'id' | 'createdAt' | 'updatedAt'>;
+
+// ---------- Settings ----------
+
+export type ThemeMode = 'system' | 'light' | 'dark';
