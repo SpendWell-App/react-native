@@ -5,6 +5,11 @@ import type {
 } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+};
+
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList>;
   ManageTransaction: { transactionId?: string } | undefined;
@@ -34,6 +39,9 @@ export type SettingsStackParamList = {
   CategoryList: undefined;
   RecurringList: undefined;
 };
+
+export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
+  NativeStackScreenProps<AuthStackParamList, T>;
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =
   NativeStackScreenProps<RootStackParamList, T>;

@@ -5,6 +5,7 @@ import ScreenContainer from '../../../components/ui/ScreenContainer';
 import SegmentedControl from '../../../components/ui/SegmentedControl';
 import { makeThemedStyles } from '../../../theme/themedStyles';
 import { useTheme } from '../../../theme/useTheme';
+import { useAuthStore } from '../../../stores/useAuthStore';
 import { useSettingsStore } from '../../../stores/useSettingsStore';
 import type {
   SettingsStackParamList,
@@ -29,9 +30,17 @@ function SettingsScreen({ navigation }: Props) {
   const styles = themedStyles(theme);
   const themeMode = useSettingsStore((state) => state.themeMode);
   const setThemeMode = useSettingsStore((state) => state.setThemeMode);
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
 
   return (
     <ScreenContainer>
+      {user ? (
+        <View style={styles.account}>
+          <Text style={styles.accountName}>{user.name}</Text>
+          <Text style={styles.accountEmail}>{user.email}</Text>
+        </View>
+      ) : null}
       {SECTIONS.map((section) => (
         <View key={section.screen} style={styles.rowContainer}>
           <Pressable
@@ -55,6 +64,16 @@ function SettingsScreen({ navigation }: Props) {
         value={themeMode}
         onChange={(value) => setThemeMode(value as ThemeMode)}
       />
+      <View style={styles.rowContainer}>
+        <Pressable
+          onPress={logout}
+          android_ripple={{ color: theme.ripple }}
+          style={({ pressed }) => [styles.row, styles.logout, pressed && styles.pressed]}
+        >
+          <IconSymbol name="logout" size={22} color={theme.danger} />
+          <Text style={[styles.label, styles.logoutLabel]}>Log out</Text>
+        </Pressable>
+      </View>
     </ScreenContainer>
   );
 }
@@ -62,6 +81,19 @@ function SettingsScreen({ navigation }: Props) {
 export default SettingsScreen;
 
 const themedStyles = makeThemedStyles((theme) => ({
+  account: {
+    marginBottom: 16,
+  },
+  accountName: {
+    fontSize: 18,
+    fontWeight: '600' as const,
+    color: theme.text,
+  },
+  accountEmail: {
+    fontSize: 14,
+    color: theme.textMuted,
+    marginTop: 2,
+  },
   rowContainer: {
     borderRadius: 10,
     overflow: 'hidden' as const,
@@ -84,6 +116,12 @@ const themedStyles = makeThemedStyles((theme) => ({
     flex: 1,
     fontSize: 15,
     color: theme.text,
+  },
+  logout: {
+    marginTop: 16,
+  },
+  logoutLabel: {
+    color: theme.danger,
   },
   themeLabel: {
     fontSize: 13,

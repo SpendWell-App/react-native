@@ -28,7 +28,8 @@
         {
           "cameraPermission": "The app uses the camera to photograph receipts for your expenses."
         }
-      ]
+      ],
+      "expo-secure-store"
     ]
   }
 }

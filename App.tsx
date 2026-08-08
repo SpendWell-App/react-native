@@ -3,9 +3,11 @@ import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 
+import AuthNavigator from './src/navigation/AuthNavigator';
 import RootNavigator from './src/navigation/RootNavigator';
 import { darkTheme } from './src/constants/colors';
 import { useAccountsStore } from './src/stores/useAccountsStore';
+import { useAuthStore } from './src/stores/useAuthStore';
 import { useCategoriesStore } from './src/stores/useCategoriesStore';
 import { useTransactionsStore } from './src/stores/useTransactionsStore';
 import { useRecurringStore } from './src/stores/useRecurringStore';
@@ -14,7 +16,9 @@ import { makeThemedStyles } from './src/theme/themedStyles';
 import { useTheme } from './src/theme/useTheme';
 
 function App() {
-  const [ready, setReady] = useState(false);
+  const [settingsReady, setSettingsReady] = useState(false);
+  const [dataReady, setDataReady] = useState(false);
+  const status = useAuthStore((state) => state.status);
   const theme = useTheme();
   const styles = themedStyles(theme);
   const isDark = theme === darkTheme;
@@ -22,6 +26,19 @@ function App() {
   useEffect(() => {
     async function bootstrap() {
       await useSettingsStore.getState().hydrate();
+      setSettingsReady(true);
+      // Restores the stored token and verifies it against /api/user.
+      await useAuthStore.getState().hydrate();
+    }
+    bootstrap();
+  }, []);
+
+  useEffect(() => {
+    if (status !== 'authenticated') {
+      setDataReady(false);
+      return;
+    }
+    async function loadData() {
       // Materialize due recurring transactions before hydrating.
       await useRecurringStore.getState().processDue();
       await Promise.all([
@@ -30,10 +47,10 @@ function App() {
         useTransactionsStore.getState().hydrate(),
         useRecurringStore.getState().hydrate(),
       ]);
-      setReady(true);
+      setDataReady(true);
     }
-    bootstrap();
-  }, []);
+    loadData();
+  }, [status]);
 
   const navTheme = {
     ...(isDark ? DarkTheme : DefaultTheme),
@@ -47,7 +64,10 @@ function App() {
     },
   };
 
-  if (!ready) {
+  const loading =
+    !settingsReady || status === 'loading' || (status === 'authenticated' && !dataReady);
+
+  if (loading) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -59,7 +79,7 @@ function App() {
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <NavigationContainer theme={navTheme}>
-        <RootNavigator />
+        {status === 'authenticated' ? <RootNavigator /> : <AuthNavigator />}
       </NavigationContainer>
     </>
   );

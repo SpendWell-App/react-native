@@ -1,18 +1,38 @@
 import type {
   Account,
   AccountData,
+  AuthSession,
   Category,
   CategoryData,
+  Credentials,
   RecurringRule,
   RecurringRuleData,
+  RegisterData,
   Transaction,
   TransactionData,
   TransactionFilter,
+  User,
 } from '../../types';
 
 // Thrown by every implementation (mock now, Laravel HTTP later) for
-// validation and not-found failures.
-export class ApiError extends Error {}
+// validation and not-found failures. `errors` mirrors a Laravel 422 body's
+// `errors` object; it is empty for everything else.
+export class ApiError extends Error {
+  readonly errors: Record<string, string[]>;
+
+  constructor(message: string, errors: Record<string, string[]> = {}) {
+    super(message);
+    this.errors = errors;
+  }
+}
+
+export type AuthService = {
+  login(credentials: Credentials): Promise<AuthSession>;
+  register(data: RegisterData): Promise<AuthSession>;
+  // Revokes the current Sanctum token server-side.
+  logout(): Promise<void>;
+  me(): Promise<User>;
+};
 
 export type AccountService = {
   list(): Promise<Account[]>;

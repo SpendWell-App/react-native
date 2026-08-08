@@ -1,5 +1,5 @@
 import { Text, TextInput, View } from 'react-native';
-import type { KeyboardTypeOptions } from 'react-native';
+import type { KeyboardTypeOptions, TextInputProps } from 'react-native';
 
 import { makeThemedStyles } from '../../theme/themedStyles';
 import { useTheme } from '../../theme/useTheme';
@@ -10,7 +10,11 @@ type TextFieldProps = {
   onChangeText: (text: string) => void;
   placeholder?: string;
   keyboardType?: KeyboardTypeOptions;
+  autoCapitalize?: TextInputProps['autoCapitalize'];
+  autoComplete?: TextInputProps['autoComplete'];
+  secureTextEntry?: boolean;
   invalid?: boolean;
+  errorText?: string;
 };
 
 function TextField({
@@ -19,7 +23,11 @@ function TextField({
   onChangeText,
   placeholder,
   keyboardType,
+  autoCapitalize,
+  autoComplete,
+  secureTextEntry = false,
   invalid = false,
+  errorText,
 }: TextFieldProps) {
   const theme = useTheme();
   const styles = themedStyles(theme);
@@ -28,13 +36,17 @@ function TextField({
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        style={[styles.input, invalid && styles.inputInvalid]}
+        style={[styles.input, (invalid || !!errorText) && styles.inputInvalid]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={theme.textMuted}
         keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+        autoComplete={autoComplete}
+        secureTextEntry={secureTextEntry}
       />
+      {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
     </View>
   );
 }
@@ -62,5 +74,10 @@ const themedStyles = makeThemedStyles((theme) => ({
   },
   inputInvalid: {
     borderColor: theme.danger,
+  },
+  error: {
+    fontSize: 12,
+    color: theme.danger,
+    marginTop: 4,
   },
 }));

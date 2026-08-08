@@ -109,6 +109,31 @@ export type RecurringRule = {
 
 export type RecurringRuleData = Omit<RecurringRule, 'id' | 'createdAt' | 'updatedAt'>;
 
+// ---------- Auth ----------
+
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  // Laravel casts monthly_budget as decimal:2, so it arrives as a string.
+  monthlyBudget: string | null;
+  createdAt: string;
+};
+
+export type Credentials = {
+  email: string;
+  password: string;
+};
+
+export type RegisterData = Credentials & {
+  name: string;
+};
+
+export type AuthSession = {
+  user: User;
+  token: string;
+};
+
 // ---------- Settings ----------
 
 export type ThemeMode = 'system' | 'light' | 'dark';

@@ -5,4 +5,7 @@ export const StorageKeys = {
   recurring: 'expense-tracker/v2/recurring',
   seeded: 'expense-tracker/v2/seeded',
   themeMode: 'expense-tracker/v2/theme-mode',
+  // SecureStore, not AsyncStorage — its keys allow only alphanumerics, '.',
+  // '-' and '_', so this one cannot use the slash-separated convention.
+  authToken: 'expense-tracker.auth-token',
 };
