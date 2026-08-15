@@ -1,8 +1,26 @@
-import { Text, TextInput, View } from 'react-native';
+import { useId } from 'react';
+import {
+  InputAccessoryView,
+  Keyboard,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import type { KeyboardTypeOptions, TextInputProps } from 'react-native';
 
 import { makeThemedStyles } from '../../theme/themedStyles';
 import { useTheme } from '../../theme/useTheme';
+
+// iOS pad keyboards have no return key, so a field using one can only be
+// dismissed through an accessory bar of our own.
+const PAD_KEYBOARDS: KeyboardTypeOptions[] = [
+  'decimal-pad',
+  'number-pad',
+  'numeric',
+  'phone-pad',
+];
 
 type TextFieldProps = {
   label: string;
@@ -31,6 +49,9 @@ function TextField({
 }: TextFieldProps) {
   const theme = useTheme();
   const styles = themedStyles(theme);
+  const accessoryId = useId();
+  const needsAccessory =
+    Platform.OS === 'ios' && !!keyboardType && PAD_KEYBOARDS.includes(keyboardType);
 
   return (
     <View style={styles.container}>
@@ -45,8 +66,21 @@ function TextField({
         autoCapitalize={autoCapitalize}
         autoComplete={autoComplete}
         secureTextEntry={secureTextEntry}
+        inputAccessoryViewID={needsAccessory ? accessoryId : undefined}
       />
       {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
+      {needsAccessory ? (
+        <InputAccessoryView nativeID={accessoryId}>
+          <View style={styles.accessory}>
+            <Pressable
+              onPress={() => Keyboard.dismiss()}
+              style={({ pressed }) => [styles.accessoryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.accessoryLabel}>Done</Text>
+            </Pressable>
+          </View>
+        </InputAccessoryView>
+      ) : null}
     </View>
   );
 }
@@ -79,5 +113,24 @@ const themedStyles = makeThemedStyles((theme) => ({
     fontSize: 12,
     color: theme.danger,
     marginTop: 4,
+  },
+  accessory: {
+    flexDirection: 'row' as const,
+    justifyContent: 'flex-end' as const,
+    backgroundColor: theme.surface,
+    borderTopWidth: 1,
+    borderTopColor: theme.border,
+  },
+  accessoryButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  accessoryLabel: {
+    fontSize: 16,
+    fontWeight: '600' as const,
+    color: theme.primary,
+  },
+  pressed: {
+    opacity: 0.75,
   },
 }));
