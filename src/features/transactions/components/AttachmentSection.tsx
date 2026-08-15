@@ -8,7 +8,6 @@ import { makeThemedStyles } from '../../../theme/themedStyles';
 import { useTheme } from '../../../theme/useTheme';
 import { api } from '../../../services';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
-import { newId } from '../../../utils/id';
 import { formatDate } from '../../../utils/date';
 import type { Attachment, Transaction } from '../../../types';
 
@@ -57,14 +56,7 @@ function AttachmentSection({ transaction }: AttachmentSectionProps) {
       if (!tempUri) {
         return;
       }
-      const uri = await api.attachments.upload(tempUri);
-      const attachment: Attachment = {
-        id: newId(),
-        kind: 'invoice',
-        uri,
-        status: 'captured',
-        createdAt: new Date().toISOString(),
-      };
+      const attachment = await api.attachments.upload(tempUri);
       await saveAttachments([...transaction.attachments, attachment]);
     } catch (error) {
       Alert.alert('Could not add receipt', (error as Error).message);
@@ -78,9 +70,7 @@ function AttachmentSection({ transaction }: AttachmentSectionProps) {
         text: 'Remove',
         style: 'destructive',
         onPress: async () => {
-          if (attachment.uri) {
-            await api.attachments.remove(attachment.uri);
-          }
+          await api.attachments.remove(attachment);
           await saveAttachments(
             transaction.attachments.filter((item) => item.id !== attachment.id),
           );

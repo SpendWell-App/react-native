@@ -57,6 +57,49 @@ export async function request<T>(
   return payload as T;
 }
 
+// Multipart uploads can't go through `request`: the body must stay a FormData
+// so fetch can set its own `Content-Type` boundary, and JSON.stringify would
+// destroy it.
+export async function upload<T>(path: string, form: FormData): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'POST',
+      headers,
+      body: form,
+    });
+  } catch {
+    throw new ApiError('Could not reach the server. Check your connection.');
+  }
+
+  const payload = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw toApiError(response.status, payload as ErrorBody | null);
+  }
+
+  return payload as T;
+}
+
+// Laravel reads array filters from the query string, and skipping undefined
+// keeps `sometimes` rules from seeing empty values.
+export function toQuery(params: Record<string, string | undefined>): string {
+  const entries = Object.entries(params).filter(
+    (entry): entry is [string, string] => entry[1] !== undefined,
+  );
+  if (entries.length === 0) {
+    return '';
+  }
+  return `?${entries
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .join('&')}`;
+}
+
 function toApiError(status: number, body: ErrorBody | null): ApiError {
   if (status === 401) {
     return new ApiError('Your session has expired. Please sign in again.');

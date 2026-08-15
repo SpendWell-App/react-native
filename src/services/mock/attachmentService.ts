@@ -14,12 +14,21 @@ export const attachmentService: AttachmentService = {
     }
     const destination = new File(invoicesDir, `${newId()}.jpg`);
     new File(tempUri).copy(destination);
-    return destination.uri;
+    return {
+      id: newId(),
+      kind: 'invoice',
+      uri: destination.uri,
+      status: 'captured',
+      createdAt: new Date().toISOString(),
+    };
   },
 
-  async remove(uri) {
+  async remove(attachment) {
+    if (!attachment.uri) {
+      return;
+    }
     try {
-      new File(uri).delete();
+      new File(attachment.uri).delete();
     } catch {
       // Already gone — removing the reference is what matters.
     }

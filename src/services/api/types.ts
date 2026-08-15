@@ -1,6 +1,7 @@
 import type {
   Account,
   AccountData,
+  Attachment,
   AuthSession,
   Category,
   CategoryData,
@@ -67,10 +68,12 @@ export type RecurringService = {
 
 export type AttachmentService = {
   // Takes the picker's temporary uri, stores the image durably, and returns
-  // the stored uri. The Laravel implementation will POST the file and return
-  // the server URL instead.
-  upload(tempUri: string): Promise<string>;
-  remove(uri: string): Promise<void>;
+  // the stored attachment. The whole record rather than the uri, because the
+  // server mints the id a transaction later claims the upload by.
+  upload(tempUri: string): Promise<Attachment>;
+  // Takes the record rather than the uri for the same reason: the HTTP
+  // implementation deletes by id, the mock by uri.
+  remove(attachment: Attachment): Promise<void>;
 };
 
 export type Api = {
