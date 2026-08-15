@@ -22,6 +22,8 @@ const ACCOUNT_TYPES: { label: string; value: AccountType }[] = [
   { label: 'Card', value: 'card' },
   { label: 'Savings', value: 'savings' },
   { label: 'Wallet', value: 'wallet' },
+  { label: 'Debit', value: 'debit' },
+  { label: 'Credit', value: 'credit' },
 ];
 
 type Props = RootStackScreenProps<'ManageAccount'>;
