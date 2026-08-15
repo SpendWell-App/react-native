@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
+import MonthlyBudgetField from '../components/MonthlyBudgetField';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import ScreenContainer from '../../../components/ui/ScreenContainer';
 import SegmentedControl from '../../../components/ui/SegmentedControl';
@@ -54,6 +55,8 @@ function SettingsScreen({ navigation }: Props) {
           </Pressable>
         </View>
       ))}
+      <Text style={styles.themeLabel}>Budget</Text>
+      <MonthlyBudgetField />
       <Text style={styles.themeLabel}>Appearance</Text>
       <SegmentedControl
         options={[

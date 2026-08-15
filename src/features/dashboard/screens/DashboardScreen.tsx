@@ -1,4 +1,6 @@
+import { useCallback } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
@@ -10,6 +12,7 @@ import { useDueSoon } from '../../recurring/hooks/useDueSoon';
 import TransactionListItem from '../../transactions/components/TransactionListItem';
 import { makeThemedStyles } from '../../../theme/themedStyles';
 import { useTheme } from '../../../theme/useTheme';
+import { useSummaryStore } from '../../../stores/useSummaryStore';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
 import { formatMinor } from '../../../utils/currency';
 import { formatDate } from '../../../utils/date';
@@ -27,10 +30,23 @@ function DashboardScreen({ navigation }: Props) {
   const transactions = useTransactionsStore((state) => state.transactions);
   const recent = transactions.slice(0, 5);
   const rootNavigation = navigation.getParent<RootStackNavigationProp>();
-  const totalMinor = accountsWithBalance.reduce(
-    (sum, item) => sum + item.balanceMinor,
-    0,
+  const summary = useSummaryStore((state) => state.summary);
+  const hydrateSummary = useSummaryStore((state) => state.hydrate);
+
+  // The summary is derived server-side, so it can go stale while the user is
+  // on another tab.
+  useFocusEffect(
+    useCallback(() => {
+      hydrateSummary();
+    }, [hydrateSummary]),
   );
+
+  // Falls back to the locally derived total until the first summary lands.
+  const totalMinor =
+    summary?.balanceMinor ??
+    accountsWithBalance.reduce((sum, item) => sum + item.balanceMinor, 0);
+  const budgetMinor = summary?.monthlyBudgetMinor ?? null;
+  const remainingMinor = summary?.budgetRemainingMinor ?? 0;
 
   if (accountsWithBalance.length === 0) {
     return (
@@ -57,6 +73,33 @@ function DashboardScreen({ navigation }: Props) {
           {formatMinor(totalMinor)}
         </Text>
       </Card>
+
+      {summary ? (
+        <Card>
+          <Text style={styles.totalLabel}>This month</Text>
+          <View style={styles.monthRow}>
+            <View>
+              <Text style={styles.monthLabel}>Income</Text>
+              <Text style={[styles.monthAmount, styles.monthIncome]}>
+                {formatMinor(summary.monthlyIncomeMinor)}
+              </Text>
+            </View>
+            <View>
+              <Text style={styles.monthLabel}>Spent</Text>
+              <Text style={[styles.monthAmount, styles.monthExpense]}>
+                {formatMinor(summary.monthlyExpenseMinor)}
+              </Text>
+            </View>
+          </View>
+          {budgetMinor !== null ? (
+            <Text style={[styles.budget, remainingMinor < 0 && styles.totalNegative]}>
+              {remainingMinor < 0
+                ? `${formatMinor(-remainingMinor)} over your ${formatMinor(budgetMinor)} budget`
+                : `${formatMinor(remainingMinor)} left of ${formatMinor(budgetMinor)}`}
+            </Text>
+          ) : null}
+        </Card>
+      ) : null}
 
       <View style={styles.actions}>
         <View style={styles.actionButton}>
@@ -167,6 +210,31 @@ const themedStyles = makeThemedStyles((theme) => ({
   },
   totalNegative: {
     color: theme.expense,
+  },
+  monthRow: {
+    flexDirection: 'row' as const,
+    gap: 32,
+    marginTop: 8,
+  },
+  monthLabel: {
+    fontSize: 12,
+    color: theme.textMuted,
+  },
+  monthAmount: {
+    fontSize: 18,
+    fontWeight: '600' as const,
+    marginTop: 2,
+  },
+  monthIncome: {
+    color: theme.income,
+  },
+  monthExpense: {
+    color: theme.expense,
+  },
+  budget: {
+    fontSize: 13,
+    color: theme.textMuted,
+    marginTop: 10,
   },
   actions: {
     flexDirection: 'row' as const,
