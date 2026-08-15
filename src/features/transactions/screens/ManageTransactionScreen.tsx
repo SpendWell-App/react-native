@@ -88,7 +88,7 @@ function ManageTransactionScreen({ navigation, route }: Props) {
       currencyCode: CURRENCY,
       categoryId: isSplit ? null : categoryId,
       splits: splitData,
-      description: description.trim(),
+      description: description.trim() || null,
       date,
       recurringRuleId: edited?.recurringRuleId ?? null,
       attachments: edited?.attachments ?? [],

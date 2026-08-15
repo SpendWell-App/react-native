@@ -56,7 +56,7 @@ function TransferFundsScreen({ navigation, route }: Props) {
       currencyCode: CURRENCY,
       categoryId: null,
       splits: [],
-      description: description.trim(),
+      description: description.trim() || null,
       date,
       recurringRuleId: null,
       attachments: edited?.attachments ?? [],
