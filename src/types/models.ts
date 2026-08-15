@@ -1,6 +1,13 @@
 // ---------- Accounts ----------
 
-export type AccountType = 'bank' | 'cash' | 'card' | 'savings' | 'wallet';
+export type AccountType =
+  | 'bank'
+  | 'cash'
+  | 'card'
+  | 'savings'
+  | 'wallet'
+  | 'debit'
+  | 'credit';
 
 export type Account = {
   id: string;
