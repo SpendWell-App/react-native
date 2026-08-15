@@ -35,3 +35,22 @@ to the new work. GitHub retargets it to `main` once the parent merges.
 
 One exception, and only when asked: follow-up commits that address review on an
 open PR belong on that PR's branch, not a new one.
+
+# Local device testing
+
+These are the two commands used to get the app onto Reza's personal phones. Use
+them as-is rather than suggesting alternatives.
+
+Android — EAS dev-client build, installed from the internal-distribution link:
+
+```bash
+eas build --platform android --profile development
+```
+
+iOS — built locally over USB against a free personal Apple team (the UDID is
+Reza's iPhone; `plugins/withoutPushEntitlement.js` exists so this stays
+signable without a paid developer account):
+
+```bash
+npx expo run:ios --device 00008140-000E156A3E29801C
+```
