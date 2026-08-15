@@ -2,8 +2,15 @@ import { create } from 'zustand';
 
 import { api } from '../services';
 import { useRecurringStore } from './useRecurringStore';
+import { useSummaryStore } from './useSummaryStore';
 import { useTransactionsStore } from './useTransactionsStore';
 import type { Account, AccountData } from '../types';
+
+// Opening balances feed the summary's total, so account writes invalidate it
+// just as transaction writes do.
+function refreshSummary(): void {
+  useSummaryStore.getState().hydrate();
+}
 
 type AccountsState = {
   accounts: Account[];
@@ -23,6 +30,7 @@ export const useAccountsStore = create<AccountsState>((set) => ({
   async addAccount(data) {
     const account = await api.accounts.create(data);
     set((state) => ({ accounts: [...state.accounts, account] }));
+    refreshSummary();
   },
 
   async updateAccount(id, data) {
@@ -32,6 +40,7 @@ export const useAccountsStore = create<AccountsState>((set) => ({
         account.id === id ? updated : account,
       ),
     }));
+    refreshSummary();
   },
 
   async removeAccount(id) {
@@ -43,6 +52,7 @@ export const useAccountsStore = create<AccountsState>((set) => ({
     await Promise.all([
       useTransactionsStore.getState().hydrate(),
       useRecurringStore.getState().hydrate(),
+      useSummaryStore.getState().hydrate(),
     ]);
   },
 }));

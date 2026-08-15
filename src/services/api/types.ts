@@ -3,12 +3,14 @@ import type {
   AccountData,
   Attachment,
   AuthSession,
+  Budget,
   Category,
   CategoryData,
   Credentials,
   RecurringRule,
   RecurringRuleData,
   RegisterData,
+  Summary,
   Transaction,
   TransactionData,
   TransactionFilter,
@@ -76,10 +78,24 @@ export type AttachmentService = {
   remove(attachment: Attachment): Promise<void>;
 };
 
+export type BudgetService = {
+  get(): Promise<Budget>;
+  // Null clears the budget; the value is a decimal string, matching the
+  // column's decimal:2 cast rather than the minor units used elsewhere.
+  update(monthlyBudget: string | null): Promise<Budget>;
+};
+
+export type SummaryService = {
+  // `month` is 'YYYY-MM' and defaults to the current month.
+  get(month?: string): Promise<Summary>;
+};
+
 export type Api = {
   accounts: AccountService;
   categories: CategoryService;
   transactions: TransactionService;
   recurring: RecurringService;
   attachments: AttachmentService;
+  budget: BudgetService;
+  summary: SummaryService;
 };
