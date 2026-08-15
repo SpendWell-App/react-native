@@ -96,7 +96,7 @@ function TransferFundsScreen({ navigation, route }: Props) {
       <AmountInput label="Amount (£)" value={amount} onChangeText={setAmount} />
       <DateTimeField label="Date & time" value={date} onChange={setDate} />
       <TextField
-        label="Description"
+        label="Description (optional)"
         value={description}
         onChangeText={setDescription}
       />
