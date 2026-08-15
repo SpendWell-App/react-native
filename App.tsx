@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 
+import Button from './src/components/ui/Button';
 import AuthNavigator from './src/navigation/AuthNavigator';
 import RootNavigator from './src/navigation/RootNavigator';
 import { darkTheme } from './src/constants/colors';
@@ -19,6 +20,7 @@ import { useTheme } from './src/theme/useTheme';
 function App() {
   const [settingsReady, setSettingsReady] = useState(false);
   const [dataReady, setDataReady] = useState(false);
+  const [dataError, setDataError] = useState<string | null>(null);
   const status = useAuthStore((state) => state.status);
   const theme = useTheme();
   const styles = themedStyles(theme);
@@ -34,25 +36,46 @@ function App() {
     bootstrap();
   }, []);
 
-  useEffect(() => {
-    if (status !== 'authenticated') {
-      setDataReady(false);
-      return;
-    }
-    async function loadData() {
-      // Materialize due recurring transactions before hydrating.
-      await useRecurringStore.getState().processDue();
-      await Promise.all([
+  const loadData = useCallback(async () => {
+    setDataError(null);
+
+    // Materialize due recurring transactions before hydrating. Best-effort:
+    // it is a periodic mutation, so failing it must not lock the user out.
+    await useRecurringStore.getState().processDue().catch(() => undefined);
+
+    const [core] = await Promise.all([
+      Promise.allSettled([
         useAccountsStore.getState().hydrate(),
         useCategoriesStore.getState().hydrate(),
         useTransactionsStore.getState().hydrate(),
         useRecurringStore.getState().hydrate(),
-        useSummaryStore.getState().hydrate(),
-      ]);
-      setDataReady(true);
+      ]),
+      // Also best-effort: every screen reading the summary renders without it.
+      useSummaryStore.getState().hydrate().catch(() => undefined),
+    ]);
+
+    const failure = core.find(
+      (result): result is PromiseRejectedResult => result.status === 'rejected',
+    );
+    if (failure) {
+      setDataError(
+        failure.reason instanceof Error
+          ? failure.reason.message
+          : 'Could not load your data.',
+      );
+      return;
+    }
+    setDataReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (status !== 'authenticated') {
+      setDataReady(false);
+      setDataError(null);
+      return;
     }
     loadData();
-  }, [status]);
+  }, [status, loadData]);
 
   const navTheme = {
     ...(isDark ? DarkTheme : DefaultTheme),
@@ -65,6 +88,21 @@ function App() {
       border: theme.border,
     },
   };
+
+  // Checked before `loading`, which is still true after a failed load and
+  // would otherwise leave the spinner up forever.
+  if (status === 'authenticated' && dataError) {
+    return (
+      <View style={styles.loading}>
+        <Text style={styles.errorTitle}>Could not load your data</Text>
+        <Text style={styles.errorMessage}>{dataError}</Text>
+        <View style={styles.errorActions}>
+          <Button title="Try again" onPress={loadData} />
+          <Button title="Log out" mode="flat" onPress={useAuthStore.getState().logout} />
+        </View>
+      </View>
+    );
+  }
 
   const loading =
     !settingsReady || status === 'loading' || (status === 'authenticated' && !dataReady);
@@ -95,5 +133,22 @@ const themedStyles = makeThemedStyles((theme) => ({
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     backgroundColor: theme.background,
+    padding: 24,
+  },
+  errorTitle: {
+    fontSize: 18,
+    fontWeight: '600' as const,
+    color: theme.text,
+    textAlign: 'center' as const,
+  },
+  errorMessage: {
+    fontSize: 14,
+    color: theme.textMuted,
+    textAlign: 'center' as const,
+    marginTop: 8,
+  },
+  errorActions: {
+    alignSelf: 'stretch' as const,
+    marginTop: 20,
   },
 }));
