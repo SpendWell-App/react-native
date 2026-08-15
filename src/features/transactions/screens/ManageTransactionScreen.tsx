@@ -121,7 +121,7 @@ function ManageTransactionScreen({ navigation, route }: Props) {
       </FormRow>
       <DateTimeField label="Date & time" value={date} onChange={setDate} />
       <TextField
-        label="Description"
+        label="Description (optional)"
         value={description}
         onChangeText={setDescription}
       />
