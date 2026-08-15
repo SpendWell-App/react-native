@@ -32,8 +32,10 @@ const themedStyles = makeThemedStyles((theme) => ({
     color: theme.textMuted,
     marginBottom: 4,
   },
+  // Deliberately not a row: a control that wants its children side by side
+  // lays them out itself. Forcing a row here collapsed any full-width control
+  // (SegmentedControl sizes its segments with flex: 1) to zero width.
   control: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
+    alignItems: 'stretch' as const,
   },
 }));

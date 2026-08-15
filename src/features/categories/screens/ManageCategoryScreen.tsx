@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import Button from '../../../components/ui/Button';
 import FormRow from '../../../components/ui/FormRow';
@@ -116,38 +116,40 @@ function ManageCategoryScreen({ navigation, route }: Props) {
       <TextField label="Name" value={name} onChangeText={setName} />
       {!hasChildren ? (
         <FormRow label="Parent category">
-          <Pressable
-            onPress={() => setParentId(null)}
-            style={[styles.parentChip, parentId === null && styles.parentChipActive]}
-          >
-            <Text
-              style={[
-                styles.parentChipLabel,
-                parentId === null && styles.parentChipLabelActive,
-              ]}
-            >
-              None
-            </Text>
-          </Pressable>
-          {parentOptions.map((parent) => (
+          <View style={styles.parentChips}>
             <Pressable
-              key={parent.id}
-              onPress={() => setParentId(parent.id)}
-              style={[
-                styles.parentChip,
-                parentId === parent.id && styles.parentChipActive,
-              ]}
+              onPress={() => setParentId(null)}
+              style={[styles.parentChip, parentId === null && styles.parentChipActive]}
             >
               <Text
                 style={[
                   styles.parentChipLabel,
-                  parentId === parent.id && styles.parentChipLabelActive,
+                  parentId === null && styles.parentChipLabelActive,
                 ]}
               >
-                {parent.name}
+                None
               </Text>
             </Pressable>
-          ))}
+            {parentOptions.map((parent) => (
+              <Pressable
+                key={parent.id}
+                onPress={() => setParentId(parent.id)}
+                style={[
+                  styles.parentChip,
+                  parentId === parent.id && styles.parentChipActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.parentChipLabel,
+                    parentId === parent.id && styles.parentChipLabelActive,
+                  ]}
+                >
+                  {parent.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </FormRow>
       ) : null}
       <FormRow label="Icon">
@@ -186,6 +188,10 @@ const themedStyles = makeThemedStyles((theme) => ({
   content: {
     padding: 16,
     gap: 8,
+  },
+  parentChips: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
   },
   parentChip: {
     paddingHorizontal: 12,
