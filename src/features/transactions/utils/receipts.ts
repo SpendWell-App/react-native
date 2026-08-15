@@ -42,6 +42,12 @@ export async function pickReceiptImage(
       : await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ['images'],
           quality: 0.7,
+          // The iPhone camera stores HEIC, and the library picker hands back the
+          // original bytes untranscoded, which the API rejects as not an image.
+          // Compatible mode makes iOS deliver JPEG instead. The camera path is
+          // already re-encoded to JPEG, so it does not need this.
+          preferredAssetRepresentationMode:
+            ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
         });
   if (result.canceled || result.assets.length === 0) {
     return null;
