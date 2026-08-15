@@ -109,6 +109,24 @@ export type RecurringRule = {
 
 export type RecurringRuleData = Omit<RecurringRule, 'id' | 'createdAt' | 'updatedAt'>;
 
+// ---------- Budget & summary ----------
+
+export type Budget = {
+  // Laravel casts monthly_budget as decimal:2, so it arrives as a string.
+  monthlyBudget: string | null;
+};
+
+export type Summary = {
+  // Opening balances plus net flow, across every account including archived.
+  balanceMinor: number;
+  // 'YYYY-MM'.
+  month: string;
+  monthlyIncomeMinor: number;
+  monthlyExpenseMinor: number;
+  monthlyBudgetMinor: number | null;
+  budgetRemainingMinor: number | null;
+};
+
 // ---------- Auth ----------
 
 export type User = {

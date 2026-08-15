@@ -12,6 +12,7 @@ import { useCategoriesStore } from './src/stores/useCategoriesStore';
 import { useTransactionsStore } from './src/stores/useTransactionsStore';
 import { useRecurringStore } from './src/stores/useRecurringStore';
 import { useSettingsStore } from './src/stores/useSettingsStore';
+import { useSummaryStore } from './src/stores/useSummaryStore';
 import { makeThemedStyles } from './src/theme/themedStyles';
 import { useTheme } from './src/theme/useTheme';
 
@@ -46,6 +47,7 @@ function App() {
         useCategoriesStore.getState().hydrate(),
         useTransactionsStore.getState().hydrate(),
         useRecurringStore.getState().hydrate(),
+        useSummaryStore.getState().hydrate(),
       ]);
       setDataReady(true);
     }

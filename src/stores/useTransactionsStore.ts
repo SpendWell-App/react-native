@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { api } from '../services';
+import { useSummaryStore } from './useSummaryStore';
 import type { Transaction, TransactionData } from '../types';
 
 type TransactionsState = {
@@ -15,6 +16,12 @@ function byDateDesc(a: Transaction, b: Transaction): number {
   return b.date.localeCompare(a.date);
 }
 
+// Balance and month-to-date totals are derived server-side, so every write
+// here invalidates them.
+function refreshSummary(): void {
+  useSummaryStore.getState().hydrate();
+}
+
 export const useTransactionsStore = create<TransactionsState>((set) => ({
   transactions: [],
 
@@ -27,6 +34,7 @@ export const useTransactionsStore = create<TransactionsState>((set) => ({
     set((state) => ({
       transactions: [...state.transactions, transaction].sort(byDateDesc),
     }));
+    refreshSummary();
   },
 
   async updateTransaction(id, data) {
@@ -36,6 +44,7 @@ export const useTransactionsStore = create<TransactionsState>((set) => ({
         .map((transaction) => (transaction.id === id ? updated : transaction))
         .sort(byDateDesc),
     }));
+    refreshSummary();
   },
 
   async removeTransaction(id) {
@@ -45,5 +54,6 @@ export const useTransactionsStore = create<TransactionsState>((set) => ({
         (transaction) => transaction.id !== id,
       ),
     }));
+    refreshSummary();
   },
 }));
