@@ -17,6 +17,14 @@ export type Account = {
 
 export type AccountData = Omit<Account, 'id' | 'createdAt' | 'updatedAt'>;
 
+// The icons an account can be given, served as artwork by the backend.
+// `name` is what an account stores in `iconName`.
+export type AccountIcon = {
+  name: string;
+  label: string;
+  url: string;
+};
+
 // ---------- Categories ----------
 
 export type Category = {

@@ -1,6 +1,7 @@
 import type {
   Account,
   AccountData,
+  AccountIcon,
   Attachment,
   AuthSession,
   Budget,
@@ -39,6 +40,8 @@ export type AuthService = {
 
 export type AccountService = {
   list(): Promise<Account[]>;
+  // The icon catalogue, which is reference data rather than the user's own.
+  listIcons(): Promise<AccountIcon[]>;
   create(data: AccountData): Promise<Account>;
   update(id: string, data: AccountData): Promise<Account>;
   remove(id: string): Promise<void>;

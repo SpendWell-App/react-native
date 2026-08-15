@@ -10,6 +10,12 @@ export const accountService: AccountService = {
     return readCollection<Account>(StorageKeys.accounts);
   },
 
+  // The catalogue is artwork hosted by the backend, so there is nothing
+  // meaningful to serve offline.
+  async listIcons() {
+    return [];
+  },
+
   async create(data) {
     const now = new Date().toISOString();
     const account: Account = { ...data, id: newId(), createdAt: now, updatedAt: now };
