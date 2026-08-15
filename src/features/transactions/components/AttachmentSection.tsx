@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, Image, Modal, Pressable, Text, View } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { Alert, Image, Pressable, Text, View } from 'react-native';
 
+import ReceiptViewer from './ReceiptViewer';
 import Button from '../../../components/ui/Button';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { makeThemedStyles } from '../../../theme/themedStyles';
@@ -9,31 +9,8 @@ import { useTheme } from '../../../theme/useTheme';
 import { api } from '../../../services';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
 import { formatDate } from '../../../utils/date';
+import { pickReceiptImage } from '../utils/receipts';
 import type { Attachment, Transaction } from '../../../types';
-
-async function pickReceiptImage(source: 'camera' | 'library'): Promise<string | null> {
-  if (source === 'camera') {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert(
-        'Camera access needed',
-        'Allow camera access in your device settings to photograph receipts.',
-      );
-      return null;
-    }
-  }
-  const result =
-    source === 'camera'
-      ? await ImagePicker.launchCameraAsync({ quality: 0.7 })
-      : await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ['images'],
-          quality: 0.7,
-        });
-  if (result.canceled || result.assets.length === 0) {
-    return null;
-  }
-  return result.assets[0].uri;
-}
 
 type AttachmentSectionProps = {
   transaction: Transaction;
@@ -115,28 +92,7 @@ function AttachmentSection({ transaction }: AttachmentSectionProps) {
         mode="flat"
         onPress={() => addHandler('library')}
       />
-      <Modal
-        visible={viewerUri !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setViewerUri(null)}
-      >
-        <View style={styles.viewerBackdrop}>
-          {viewerUri ? (
-            <Image
-              source={{ uri: viewerUri }}
-              style={styles.viewerImage}
-              resizeMode="contain"
-            />
-          ) : null}
-          <Pressable
-            onPress={() => setViewerUri(null)}
-            style={({ pressed }) => [styles.viewerClose, pressed && styles.pressedPhoto]}
-          >
-            <IconSymbol name="close" size={28} color="#FFFFFF" />
-          </Pressable>
-        </View>
-      </Modal>
+      <ReceiptViewer uri={viewerUri} onClose={() => setViewerUri(null)} />
     </View>
   );
 }
@@ -187,22 +143,6 @@ const themedStyles = makeThemedStyles((theme) => ({
   },
   pressedPhoto: {
     opacity: 0.75,
-  },
-  viewerBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.95)',
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  viewerImage: {
-    width: '100%' as const,
-    height: '85%' as const,
-  },
-  viewerClose: {
-    position: 'absolute' as const,
-    top: 48,
-    right: 20,
-    padding: 8,
   },
 }));
 

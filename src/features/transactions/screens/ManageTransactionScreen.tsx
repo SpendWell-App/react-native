@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 
 import AmountInput from '../components/AmountInput';
+import ReceiptPicker from '../components/ReceiptPicker';
 import SplitEditor, { splitsTotalMinor } from '../components/SplitEditor';
 import type { SplitDraft } from '../components/SplitRow';
 import Button from '../../../components/ui/Button';
@@ -18,6 +19,8 @@ import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
 import { parseAmountInput } from '../../../utils/currency';
 import { newId } from '../../../utils/id';
+import { saveReceipts, toReceiptDrafts } from '../utils/receipts';
+import type { ReceiptDraft } from '../utils/receipts';
 import type { RootStackScreenProps, Split } from '../../../types';
 
 type Props = RootStackScreenProps<'ManageTransaction'>;
@@ -54,6 +57,10 @@ function ManageTransactionScreen({ navigation, route }: Props) {
   );
   const [date, setDate] = useState(edited?.date ?? new Date().toISOString());
   const [description, setDescription] = useState(edited?.description ?? '');
+  const [receipts, setReceipts] = useState<ReceiptDraft[]>(
+    toReceiptDrafts(edited?.attachments ?? []),
+  );
+  const [saving, setSaving] = useState(false);
 
   const amountMinor = parseAmountInput(amount);
   const account = accounts.find((item) => item.id === accountId);
@@ -79,21 +86,22 @@ function ManageTransactionScreen({ navigation, route }: Props) {
           note: split.note.trim() || null,
         }))
       : [];
-    const data = {
-      type,
-      accountId: account.id,
-      toAccountId: null,
-      amountMinor,
-      toAmountMinor: null,
-      currencyCode: CURRENCY,
-      categoryId: isSplit ? null : categoryId,
-      splits: splitData,
-      description: description.trim() || null,
-      date,
-      recurringRuleId: edited?.recurringRuleId ?? null,
-      attachments: edited?.attachments ?? [],
-    };
+    setSaving(true);
     try {
+      const data = {
+        type,
+        accountId: account.id,
+        toAccountId: null,
+        amountMinor,
+        toAmountMinor: null,
+        currencyCode: CURRENCY,
+        categoryId: isSplit ? null : categoryId,
+        splits: splitData,
+        description: description.trim() || null,
+        date,
+        recurringRuleId: edited?.recurringRuleId ?? null,
+        attachments: await saveReceipts(receipts, edited?.attachments ?? []),
+      };
       if (transactionId) {
         await updateTransaction(transactionId, data);
       } else {
@@ -102,6 +110,7 @@ function ManageTransactionScreen({ navigation, route }: Props) {
       navigation.goBack();
     } catch (error) {
       Alert.alert('Could not save', (error as Error).message);
+      setSaving(false);
     }
   }
 
@@ -147,10 +156,13 @@ function ManageTransactionScreen({ navigation, route }: Props) {
           <CategoryPicker value={categoryId} onChange={setCategoryId} />
         </FormRow>
       )}
+      <FormRow label="Receipts">
+        <ReceiptPicker receipts={receipts} onChange={setReceipts} />
+      </FormRow>
       <Button
         title={transactionId ? 'Save changes' : 'Add transaction'}
         onPress={saveHandler}
-        disabled={!canSave}
+        disabled={!canSave || saving}
       />
     </ScrollView>
   );
