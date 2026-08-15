@@ -1,10 +1,23 @@
 import { StorageKeys } from '../../constants/storageKeys';
 import { newId } from '../../utils/id';
 import { assertValidTransaction } from '../../utils/validation';
+import { attachmentService } from './attachmentService';
 import { readCollection, writeCollection } from './storage';
 import { ApiError } from '../api/types';
 import type { TransactionService } from '../api/types';
-import type { Transaction, TransactionFilter } from '../../types';
+import type { Attachment, Transaction, TransactionFilter } from '../../types';
+
+// Mirrors the server, which treats the submitted attachment list as the whole
+// truth and deletes whatever is no longer in it.
+async function dropRemovedAttachments(
+  previous: Attachment[],
+  next: Attachment[],
+): Promise<void> {
+  const dropped = previous.filter(
+    (attachment) => !next.some((item) => item.id === attachment.id),
+  );
+  await Promise.all(dropped.map((attachment) => attachmentService.remove(attachment)));
+}
 
 function matchesFilter(transaction: Transaction, filter: TransactionFilter): boolean {
   if (filter.accountId) {
@@ -70,6 +83,7 @@ export const transactionService: TransactionService = {
       ...data,
       updatedAt: new Date().toISOString(),
     };
+    await dropRemovedAttachments(existing.attachments, updated.attachments);
     await writeCollection(
       StorageKeys.transactions,
       transactions.map((transaction) => (transaction.id === id ? updated : transaction)),

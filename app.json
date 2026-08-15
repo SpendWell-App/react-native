@@ -33,7 +33,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "The app uses the camera to photograph receipts for your expenses."
+          "cameraPermission": "The app uses the camera to photograph receipts for your expenses.",
+          "photosPermission": "The app accesses your photos so you can attach receipts to your expenses."
         }
       ],
       "expo-secure-store",
