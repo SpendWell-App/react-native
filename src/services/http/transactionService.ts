@@ -51,7 +51,7 @@ export function toTransaction(payload: TransactionPayload): Transaction {
     currencyCode: payload.currency_code,
     categoryId: payload.category_id,
     splits: payload.splits.map(toSplit),
-    description: payload.description ?? '',
+    description: payload.description,
     date: payload.date,
     recurringRuleId: payload.recurring_rule_id,
     attachments: payload.attachments.map(toAttachment),
