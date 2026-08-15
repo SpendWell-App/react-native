@@ -1,6 +1,6 @@
 import { request } from './client';
 import type { AccountService } from '../api/types';
-import type { Account, AccountData, AccountType } from '../../types';
+import type { Account, AccountData, AccountIcon, AccountType } from '../../types';
 
 // Shape returned by App\Http\Resources\AccountResource.
 type AccountPayload = {
@@ -47,6 +47,12 @@ export const accountService: AccountService = {
   async list() {
     const payload = await request<{ data: AccountPayload[] }>('/accounts');
     return payload.data.map(toAccount);
+  },
+
+  // Already camelCase-compatible, so it needs no mapping of its own.
+  async listIcons() {
+    const payload = await request<{ data: AccountIcon[] }>('/accounts/icons');
+    return payload.data;
   },
 
   async create(data) {

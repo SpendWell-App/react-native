@@ -1,6 +1,7 @@
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 
 import IconSymbol from '../../../components/ui/IconSymbol';
+import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { makeThemedStyles } from '../../../theme/themedStyles';
 import { useTheme } from '../../../theme/useTheme';
 import { formatMinor } from '../../../utils/currency';
@@ -15,6 +16,11 @@ type AccountCardProps = {
 function AccountCard({ account, balanceMinor, onPress }: AccountCardProps) {
   const theme = useTheme();
   const styles = themedStyles(theme);
+  // Accounts created before the catalogue moved server-side hold a
+  // MaterialCommunityIcons glyph name, which has no artwork to look up.
+  const icon = useAccountsStore((state) =>
+    state.icons.find((candidate) => candidate.name === account.iconName),
+  );
 
   return (
     <View style={styles.container}>
@@ -24,7 +30,16 @@ function AccountCard({ account, balanceMinor, onPress }: AccountCardProps) {
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       >
         <View style={[styles.iconCircle, { backgroundColor: account.colorHex }]}>
-          <IconSymbol name={account.iconName} size={20} color="#FFFFFF" />
+          {icon ? (
+            <Image
+              source={{ uri: icon.url }}
+              style={styles.iconImage}
+              resizeMode="contain"
+              accessibilityLabel={icon.label}
+            />
+          ) : (
+            <IconSymbol name={account.iconName} size={20} color="#FFFFFF" />
+          )}
         </View>
         <View style={styles.details}>
           <Text style={styles.name}>{account.name}</Text>
@@ -67,6 +82,10 @@ const themedStyles = makeThemedStyles((theme) => ({
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     marginRight: 12,
+  },
+  iconImage: {
+    width: 24,
+    height: 24,
   },
   details: {
     flex: 1,

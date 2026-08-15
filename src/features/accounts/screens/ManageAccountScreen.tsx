@@ -5,8 +5,8 @@ import Button from '../../../components/ui/Button';
 import FormRow from '../../../components/ui/FormRow';
 import SegmentedControl from '../../../components/ui/SegmentedControl';
 import TextField from '../../../components/ui/TextField';
+import AccountIconPicker from '../components/AccountIconPicker';
 import ColorPicker from '../../categories/components/ColorPicker';
-import IconPicker from '../../categories/components/IconPicker';
 import { PALETTE } from '../../../constants/colors';
 import { CURRENCY } from '../../../constants/currencies';
 import { useAccountsStore } from '../../../stores/useAccountsStore';
@@ -15,8 +15,6 @@ import { makeThemedStyles } from '../../../theme/themedStyles';
 import { useTheme } from '../../../theme/useTheme';
 import { parseAmountInput } from '../../../utils/currency';
 import type { AccountType, RootStackScreenProps } from '../../../types';
-
-const ACCOUNT_ICONS = ['bank', 'wallet', 'credit-card', 'piggy-bank', 'cash'];
 
 const ACCOUNT_TYPES: { label: string; value: AccountType }[] = [
   { label: 'Bank', value: 'bank' },
@@ -33,6 +31,7 @@ function ManageAccountScreen({ navigation, route }: Props) {
   const styles = themedStyles(theme);
   const accountId = route.params?.accountId;
   const accounts = useAccountsStore((state) => state.accounts);
+  const icons = useAccountsStore((state) => state.icons);
   const { addAccount, updateAccount, removeAccount } = useAccountsStore();
   const editedAccount = accounts.find((account) => account.id === accountId);
   const transactionCount = useTransactionsStore(
@@ -50,12 +49,18 @@ function ManageAccountScreen({ navigation, route }: Props) {
     editedAccount ? (editedAccount.initialBalanceMinor / 100).toFixed(2) : '0',
   );
   const [colorHex, setColorHex] = useState(editedAccount?.colorHex ?? PALETTE[0]);
-  const [iconName, setIconName] = useState(editedAccount?.iconName ?? 'bank');
+  const [iconName, setIconName] = useState(
+    editedAccount?.iconName ?? icons[0]?.name ?? '',
+  );
 
   async function saveHandler() {
     const initialBalanceMinor = parseAmountInput(initialBalance);
     if (!name.trim() || initialBalanceMinor === null) {
       Alert.alert('Invalid input', 'Enter a name and a valid starting balance.');
+      return;
+    }
+    if (!iconName) {
+      Alert.alert('Invalid input', 'Pick an icon for the account.');
       return;
     }
     const data = {
@@ -137,7 +142,7 @@ function ManageAccountScreen({ navigation, route }: Props) {
         <ColorPicker value={colorHex} onChange={setColorHex} />
       </FormRow>
       <FormRow label="Icon">
-        <IconPicker icons={ACCOUNT_ICONS} value={iconName} onChange={setIconName} />
+        <AccountIconPicker value={iconName} onChange={setIconName} />
       </FormRow>
       <View style={styles.actions}>
         <Button title={accountId ? 'Save changes' : 'Add account'} onPress={saveHandler} />
