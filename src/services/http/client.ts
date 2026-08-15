@@ -11,6 +11,18 @@ type ErrorBody = {
   errors?: Record<string, string[]>;
 };
 
+// fetch rejects for everything below HTTP — DNS, TLS, a dropped connection —
+// and also when a multipart body names a file it cannot read, which is
+// indistinguishable from here. Keeping the underlying message in development is
+// the only way to tell those apart.
+function toNetworkError(error: unknown): ApiError {
+  const message = 'Could not reach the server. Check your connection.';
+  if (__DEV__ && error instanceof Error && error.message) {
+    return new ApiError(`${message}\n\n[dev] ${error.message}`);
+  }
+  return new ApiError(message);
+}
+
 let authToken: string | null = null;
 
 // Kept in module scope so every request picks up the current token without the
@@ -40,8 +52,8 @@ export async function request<T>(
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-  } catch {
-    throw new ApiError('Could not reach the server. Check your connection.');
+  } catch (error) {
+    throw toNetworkError(error);
   }
 
   if (response.status === 204) {
@@ -73,8 +85,8 @@ export async function upload<T>(path: string, form: FormData): Promise<T> {
       headers,
       body: form,
     });
-  } catch {
-    throw new ApiError('Could not reach the server. Check your connection.');
+  } catch (error) {
+    throw toNetworkError(error);
   }
 
   const payload = await response.json().catch(() => null);

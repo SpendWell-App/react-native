@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import { request, upload } from './client';
 import type { AttachmentService } from '../api/types';
 import type { Attachment, AttachmentStatus } from '../../types';
@@ -23,19 +25,14 @@ export function toAttachment(payload: AttachmentPayload): Attachment {
   };
 }
 
-function toFilePart(tempUri: string) {
-  const name = tempUri.split('/').pop() ?? 'receipt.jpg';
-  const type = name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
-
-  // React Native's FormData takes this triple in place of a Blob, which is why
-  // the cast is unavoidable here.
-  return { uri: tempUri, name, type } as unknown as Blob;
-}
-
 export const attachmentService: AttachmentService = {
   async upload(tempUri) {
     const form = new FormData();
-    form.append('file', toFilePart(tempUri));
+    // Expo's fetch replaces React Native's, and its multipart encoder rejects
+    // the legacy { uri, name, type } part with "Unsupported FormDataPart
+    // implementation". A File reads as bytes and carries its own name and mime
+    // type, which is what that encoder expects.
+    form.append('file', new File(tempUri));
     const payload = await upload<{ data: AttachmentPayload }>('/attachments', form);
     return toAttachment(payload.data);
   },
