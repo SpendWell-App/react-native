@@ -56,6 +56,7 @@ function ManageTransactionScreen({ navigation, route }: Props) {
     })) ?? [],
   );
   const [date, setDate] = useState(edited?.date ?? new Date().toISOString());
+  const [title, setTitle] = useState(edited?.title ?? '');
   const [description, setDescription] = useState(edited?.description ?? '');
   const [receipts, setReceipts] = useState<ReceiptDraft[]>(
     toReceiptDrafts(edited?.attachments ?? []),
@@ -97,6 +98,7 @@ function ManageTransactionScreen({ navigation, route }: Props) {
         currencyCode: CURRENCY,
         categoryId: isSplit ? null : categoryId,
         splits: splitData,
+        title: title.trim() || null,
         description: description.trim() || null,
         date,
         recurringRuleId: edited?.recurringRuleId ?? null,
@@ -129,6 +131,12 @@ function ManageTransactionScreen({ navigation, route }: Props) {
         <AccountPicker value={accountId} onChange={setAccountId} />
       </FormRow>
       <DateTimeField label="Date & time" value={date} onChange={setDate} />
+      <TextField
+        label="Title (optional)"
+        value={title}
+        onChangeText={setTitle}
+        placeholder="Lunch"
+      />
       <TextField
         label="Description (optional)"
         value={description}

@@ -90,6 +90,9 @@ function TransactionDetailScreen({ navigation, route }: Props) {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Card>
         <Text style={styles.amount}>{formatMinor(transaction.amountMinor)}</Text>
+        {transaction.title ? (
+          <Text style={styles.title}>{transaction.title}</Text>
+        ) : null}
         {transaction.description ? (
           <Text style={styles.description}>{transaction.description}</Text>
         ) : null}
@@ -153,9 +156,15 @@ const themedStyles = makeThemedStyles((theme) => ({
     fontWeight: '700' as const,
     color: theme.text,
   },
-  description: {
+  title: {
     fontSize: 16,
+    fontWeight: '600' as const,
     color: theme.text,
+    marginTop: 4,
+  },
+  description: {
+    fontSize: 15,
+    color: theme.textMuted,
     marginTop: 4,
   },
   meta: {

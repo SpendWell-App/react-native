@@ -23,6 +23,7 @@ export type TransactionPayload = {
   currency_code: string;
   category_id: string | null;
   splits: SplitPayload[];
+  title: string | null;
   description: string | null;
   date: string;
   recurring_rule_id: string | null;
@@ -51,6 +52,7 @@ export function toTransaction(payload: TransactionPayload): Transaction {
     currencyCode: payload.currency_code,
     categoryId: payload.category_id,
     splits: payload.splits.map(toSplit),
+    title: payload.title,
     description: payload.description,
     date: payload.date,
     recurringRuleId: payload.recurring_rule_id,
@@ -69,6 +71,7 @@ function toBody(data: TransactionData) {
     to_amount_minor: data.toAmountMinor,
     currency_code: data.currencyCode,
     category_id: data.categoryId,
+    title: data.title,
     description: data.description,
     date: data.date,
     recurring_rule_id: data.recurringRuleId,

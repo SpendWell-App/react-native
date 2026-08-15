@@ -80,7 +80,9 @@ export type Transaction = {
   currencyCode: string;
   categoryId: string | null;
   splits: Split[];
-  // Null when the user left it blank, which is how the backend stores it.
+  // The short label, with `description` the longer free text. Both are null
+  // when the user left them blank, which is how the backend stores them.
+  title: string | null;
   description: string | null;
   date: string;
   recurringRuleId: string | null;

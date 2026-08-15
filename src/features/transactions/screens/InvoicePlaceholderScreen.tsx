@@ -29,7 +29,7 @@ function InvoicePlaceholderScreen({ route }: Props) {
 
   return (
     <ScreenContainer>
-      <Text style={styles.title}>{transaction.description || 'Transaction'}</Text>
+      <Text style={styles.title}>{transaction.title || transaction.description || 'Transaction'}</Text>
       <Card>
         <AttachmentSection transaction={transaction} />
       </Card>
