@@ -100,7 +100,7 @@ function ManageTransactionScreen({ navigation, route }: Props) {
         description: description.trim() || null,
         date,
         recurringRuleId: edited?.recurringRuleId ?? null,
-        attachments: await saveReceipts(receipts, edited?.attachments ?? []),
+        attachments: await saveReceipts(receipts),
       };
       if (transactionId) {
         await updateTransaction(transactionId, data);

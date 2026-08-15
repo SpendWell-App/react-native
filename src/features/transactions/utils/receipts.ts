@@ -50,20 +50,13 @@ export async function pickReceiptImage(
 }
 
 // Uploads happen here rather than at pick time so that abandoning the form
-// leaves no orphaned files behind. `previous` is what the transaction already
-// had, so anything the user dropped can be deleted.
-export async function saveReceipts(
-  receipts: ReceiptDraft[],
-  previous: Attachment[],
-): Promise<Attachment[]> {
-  const kept = receipts.flatMap((receipt) =>
-    receipt.kind === 'existing' ? [receipt.attachment] : [],
-  );
-  const dropped = previous.filter(
-    (attachment) => !kept.some((item) => item.id === attachment.id),
-  );
-  await Promise.all(dropped.map((attachment) => api.attachments.remove(attachment)));
-
+// leaves no orphaned files behind. Uploads land unclaimed and the transaction
+// write adopts them by id.
+//
+// Receipts the user dropped are deliberately not deleted here: saving sends the
+// full attachment list, and the write itself drops whatever is missing from it.
+// Deleting first would destroy the file even when the save then failed.
+export async function saveReceipts(receipts: ReceiptDraft[]): Promise<Attachment[]> {
   return Promise.all(
     receipts.map((receipt) =>
       receipt.kind === 'new'
