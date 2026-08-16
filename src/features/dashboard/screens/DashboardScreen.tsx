@@ -175,6 +175,10 @@ function DashboardScreen({ navigation }: Props) {
               navigation.navigate('Transactions', {
                 screen: 'TransactionDetail',
                 params: { transactionId: transaction.id },
+                // Without this the detail screen becomes the stack's initial
+                // route whenever the tab has not been opened yet, leaving
+                // nothing to go back to.
+                initial: false,
               })
             }
           />
