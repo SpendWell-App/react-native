@@ -31,7 +31,10 @@ export function useFilteredTransactions(
     if (!search) {
       return true;
     }
-    if (transaction.description?.toLowerCase().includes(search)) {
+    if (
+      transaction.title.toLowerCase().includes(search) ||
+      transaction.description?.toLowerCase().includes(search)
+    ) {
       return true;
     }
     const categoryIds = transaction.categoryId

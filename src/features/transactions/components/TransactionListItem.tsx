@@ -56,7 +56,7 @@ function TransactionListItem({ transaction, onPress }: TransactionListItemProps)
         </View>
         <View style={styles.details}>
           <Text style={styles.description} numberOfLines={1}>
-            {transaction.description || category?.name || 'Transaction'}
+            {transaction.title}
           </Text>
           <Text style={styles.subtitle} numberOfLines={1}>
             {subtitle}

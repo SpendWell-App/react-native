@@ -67,7 +67,7 @@ function TransactionsListScreen({ navigation }: Props) {
             style={styles.searchInput}
             value={search}
             onChangeText={setSearch}
-            placeholder="Search description or category"
+            placeholder="Search title, description or category"
             placeholderTextColor={theme.textMuted}
           />
           {search ? (

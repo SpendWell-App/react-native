@@ -32,6 +32,7 @@ function TransferFundsScreen({ navigation, route }: Props) {
     edited ? (edited.amountMinor / 100).toFixed(2) : '',
   );
   const [date, setDate] = useState(edited?.date ?? new Date().toISOString());
+  const [title, setTitle] = useState(edited?.title ?? '');
   const [description, setDescription] = useState(edited?.description ?? '');
 
   const fromAccount = accounts.find((item) => item.id === fromId);
@@ -41,7 +42,8 @@ function TransferFundsScreen({ navigation, route }: Props) {
     fromAccount !== undefined &&
     toAccount !== undefined &&
     amountMinor !== null &&
-    amountMinor > 0;
+    amountMinor > 0 &&
+    title.trim() !== '';
 
   async function saveHandler() {
     if (!canSave || !fromAccount || !toAccount || amountMinor === null) {
@@ -56,6 +58,7 @@ function TransferFundsScreen({ navigation, route }: Props) {
       currencyCode: CURRENCY,
       categoryId: null,
       splits: [],
+      title: title.trim(),
       description: description.trim() || null,
       date,
       recurringRuleId: null,
@@ -95,6 +98,12 @@ function TransferFundsScreen({ navigation, route }: Props) {
       </FormRow>
       <AmountInput label="Amount (£)" value={amount} onChangeText={setAmount} />
       <DateTimeField label="Date & time" value={date} onChange={setDate} />
+      <TextField
+        label="Title"
+        value={title}
+        onChangeText={setTitle}
+        placeholder="To savings"
+      />
       <TextField
         label="Description (optional)"
         value={description}
