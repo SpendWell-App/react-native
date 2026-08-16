@@ -23,7 +23,7 @@ export type TransactionPayload = {
   currency_code: string;
   category_id: string | null;
   splits: SplitPayload[];
-  title: string | null;
+  title: string;
   description: string | null;
   date: string;
   recurring_rule_id: string | null;

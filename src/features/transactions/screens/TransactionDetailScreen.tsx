@@ -90,9 +90,7 @@ function TransactionDetailScreen({ navigation, route }: Props) {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Card>
         <Text style={styles.amount}>{formatMinor(transaction.amountMinor)}</Text>
-        {transaction.title ? (
-          <Text style={styles.title}>{transaction.title}</Text>
-        ) : null}
+        <Text style={styles.title}>{transaction.title}</Text>
         {transaction.description ? (
           <Text style={styles.description}>{transaction.description}</Text>
         ) : null}

@@ -32,7 +32,7 @@ export function useFilteredTransactions(
       return true;
     }
     if (
-      transaction.title?.toLowerCase().includes(search) ||
+      transaction.title.toLowerCase().includes(search) ||
       transaction.description?.toLowerCase().includes(search)
     ) {
       return true;
