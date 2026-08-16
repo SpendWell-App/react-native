@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Alert, ScrollView } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+
+import { useHeaderHeight } from '@react-navigation/elements';
 
 import AmountInput from '../components/AmountInput';
 import Button from '../../../components/ui/Button';
@@ -20,6 +22,7 @@ type Props = RootStackScreenProps<'TransferFunds'>;
 function TransferFundsScreen({ navigation, route }: Props) {
   const theme = useTheme();
   const styles = themedStyles(theme);
+  const headerHeight = useHeaderHeight();
   const transactionId = route.params?.transactionId;
   const accounts = useAccountsStore((state) => state.accounts);
   const transactions = useTransactionsStore((state) => state.transactions);
@@ -77,44 +80,55 @@ function TransferFundsScreen({ navigation, route }: Props) {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <FormRow label="From account">
-        <AccountPicker
-          value={fromId}
-          onChange={(id) => {
-            setFromId(id);
-            if (id === toId) {
-              setToId(null);
-            }
-          }}
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      // Without the header's height the padding is measured from the wrong
+      // origin, so the fields the keyboard covers stay covered.
+      keyboardVerticalOffset={headerHeight}
+    >
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <FormRow label="From account">
+          <AccountPicker
+            value={fromId}
+            onChange={(id) => {
+              setFromId(id);
+              if (id === toId) {
+                setToId(null);
+              }
+            }}
+          />
+        </FormRow>
+        <FormRow label="To account">
+          <AccountPicker
+            value={toId}
+            onChange={setToId}
+            excludeId={fromId ?? undefined}
+          />
+        </FormRow>
+        <AmountInput label="Amount (£)" value={amount} onChangeText={setAmount} />
+        <DateTimeField label="Date & time" value={date} onChange={setDate} />
+        <TextField
+          label="Title"
+          value={title}
+          onChangeText={setTitle}
+          placeholder="To savings"
         />
-      </FormRow>
-      <FormRow label="To account">
-        <AccountPicker
-          value={toId}
-          onChange={setToId}
-          excludeId={fromId ?? undefined}
+        <TextField
+          label="Description (optional)"
+          value={description}
+          onChangeText={setDescription}
         />
-      </FormRow>
-      <AmountInput label="Amount (£)" value={amount} onChangeText={setAmount} />
-      <DateTimeField label="Date & time" value={date} onChange={setDate} />
-      <TextField
-        label="Title"
-        value={title}
-        onChangeText={setTitle}
-        placeholder="To savings"
-      />
-      <TextField
-        label="Description (optional)"
-        value={description}
-        onChangeText={setDescription}
-      />
-      <Button
-        title={transactionId ? 'Save changes' : 'Transfer'}
-        onPress={saveHandler}
-        disabled={!canSave}
-      />
-    </ScrollView>
+        <Button
+          title={transactionId ? 'Save changes' : 'Transfer'}
+          onPress={saveHandler}
+          disabled={!canSave}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
