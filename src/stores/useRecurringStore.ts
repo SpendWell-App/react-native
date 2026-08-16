@@ -26,6 +26,10 @@ export const useRecurringStore = create<RecurringState>((set, get) => ({
     const rule = await api.recurring.create(data);
     set((state) => ({ rules: [...state.rules, rule] }));
     syncDueNotifications(get().rules);
+    // Creating a rule whose first occurrence is already due materializes it
+    // server-side, so there can be a new transaction to pick up. Best-effort:
+    // the rule itself saved fine, and failing here must not report otherwise.
+    await useTransactionsStore.getState().hydrate().catch(() => undefined);
   },
 
   async updateRule(id, data) {
