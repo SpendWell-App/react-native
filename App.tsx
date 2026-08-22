@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import {
+  createNavigationContainerRef,
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
+import * as Sentry from '@sentry/react-native';
 
 import Button from './src/components/ui/Button';
 import AuthNavigator from './src/navigation/AuthNavigator';
@@ -16,6 +22,20 @@ import { useSettingsStore } from './src/stores/useSettingsStore';
 import { useSummaryStore } from './src/stores/useSummaryStore';
 import { makeThemedStyles } from './src/theme/themedStyles';
 import { useTheme } from './src/theme/useTheme';
+
+// Module scope so the SDK is installed before any screen can throw. The ref is
+// here rather than in a hook because App returns early while loading, and a
+// hook would have to sit above those returns to stay legal.
+const navigationRef = createNavigationContainerRef();
+const navigationIntegration = Sentry.reactNavigationIntegration();
+
+Sentry.init({
+  dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+  integrations: [navigationIntegration],
+  // Enough of a sample to spot slow screens without spending the quota on a
+  // personal app; breadcrumbs, which are the useful part, are unsampled.
+  tracesSampleRate: 0.2,
+});
 
 function App() {
   const [settingsReady, setSettingsReady] = useState(false);
@@ -118,14 +138,18 @@ function App() {
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <NavigationContainer theme={navTheme}>
+      <NavigationContainer
+        theme={navTheme}
+        ref={navigationRef}
+        onReady={() => navigationIntegration.registerNavigationContainer(navigationRef)}
+      >
         {status === 'authenticated' ? <RootNavigator /> : <AuthNavigator />}
       </NavigationContainer>
     </>
   );
 }
 
-export default App;
+export default Sentry.wrap(App);
 
 const themedStyles = makeThemedStyles((theme) => ({
   loading: {
