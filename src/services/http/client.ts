@@ -98,11 +98,13 @@ export async function upload<T>(path: string, form: FormData): Promise<T> {
   return payload as T;
 }
 
-// Laravel reads array filters from the query string, and skipping undefined
-// keeps `sometimes` rules from seeing empty values.
-export function toQuery(params: Record<string, string | undefined>): string {
+// Laravel reads array filters from the query string, and skipping absent values
+// keeps `sometimes` rules from seeing empty ones. An empty string has to go too:
+// the server treats a filter key as present rather than truthy, so sending
+// `account_id=` reads as "match nothing" instead of "no filter".
+export function toQuery(params: Record<string, string | null | undefined>): string {
   const entries = Object.entries(params).filter(
-    (entry): entry is [string, string] => entry[1] !== undefined,
+    (entry): entry is [string, string] => Boolean(entry[1]),
   );
   if (entries.length === 0) {
     return '';
