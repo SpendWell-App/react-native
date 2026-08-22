@@ -39,7 +39,15 @@
       ],
       "expo-secure-store",
       "./plugins/withoutPushEntitlement",
-      "expo-font"
+      "expo-font",
+      [
+        "@sentry/react-native",
+        {
+          "organization": "reza-sal",
+          "project": "react-native",
+          "url": "https://de.sentry.io/"
+        }
+      ]
     ],
     "extra": {
       "eas": {
