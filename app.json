@@ -47,7 +47,8 @@
           "project": "react-native",
           "url": "https://de.sentry.io/"
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "extra": {
       "eas": {

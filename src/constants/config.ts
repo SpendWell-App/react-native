@@ -7,3 +7,12 @@ const DEV_HOST = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';
 // Sail publishes the backend on APP_PORT, which defaults to 80.
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? `http://${DEV_HOST}/api`;
+
+// A PostHog project API key is a publishable client key, but it still comes
+// from the environment so each build profile can point at its own project.
+// Unset means analytics stays switched off rather than failing at startup.
+export const POSTHOG_API_KEY = process.env.EXPO_PUBLIC_POSTHOG_API_KEY ?? null;
+
+// EU cloud, matching the region Sentry already reports this project to.
+export const POSTHOG_HOST =
+  process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
