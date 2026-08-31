@@ -34,7 +34,11 @@ function TabNavigator() {
         component={TransactionsStack}
         options={{ headerShown: false }}
       />
-      <Tab.Screen name="Budgets" component={BudgetsScreen} />
+      <Tab.Screen
+        name="Budgets"
+        component={BudgetsScreen}
+        options={{ headerShown: false }}
+      />
       <Tab.Screen name="Analytics" component={AnalyticsScreen} />
       {/* Still registered, so navigating to Settings works even though the
           bar gives it no button. */}
