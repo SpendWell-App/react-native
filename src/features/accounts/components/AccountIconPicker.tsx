@@ -2,6 +2,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 
 import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 
 type AccountIconPickerProps = {
@@ -59,7 +60,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     alignItems: 'center' as const,
     paddingVertical: 8,
     paddingHorizontal: 4,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
@@ -76,11 +77,13 @@ const themedStyles = makeThemedStyles((theme) => ({
     height: 32,
   },
   label: {
+    ...font(theme),
     fontSize: 11,
     color: theme.textMuted,
     marginTop: 4,
   },
   empty: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
   },

@@ -9,6 +9,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import SegmentedControl from '../../../components/ui/SegmentedControl';
 import CategoryPicker from '../../categories/components/CategoryPicker';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { useAnalyticsData } from '../hooks/useAnalyticsData';
@@ -173,6 +174,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     paddingBottom: 32,
   },
   filterLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
     marginBottom: 6,
@@ -186,7 +188,7 @@ const themedStyles = makeThemedStyles((theme) => ({
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: theme.radii.pill,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
@@ -196,6 +198,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     borderColor: theme.primary,
   },
   chipLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.text,
   },
@@ -203,8 +206,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     color: theme.onPrimary,
   },
   sectionTitle: {
+    ...font(theme, 'semibold'),
     fontSize: 13,
-    fontWeight: '600' as const,
     color: theme.textMuted,
     marginTop: 12,
     marginBottom: 8,
@@ -216,12 +219,13 @@ const themedStyles = makeThemedStyles((theme) => ({
     paddingVertical: 4,
   },
   accountName: {
+    ...font(theme),
     fontSize: 14,
     color: theme.text,
   },
   accountAmount: {
+    ...font(theme, 'semibold'),
     fontSize: 14,
-    fontWeight: '600' as const,
     color: theme.text,
   },
 }));

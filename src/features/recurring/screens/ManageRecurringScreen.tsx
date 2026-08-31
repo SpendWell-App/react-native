@@ -11,6 +11,7 @@ import CategoryPicker from '../../categories/components/CategoryPicker';
 import AmountInput from '../../transactions/components/AmountInput';
 import { CURRENCY } from '../../../constants/currencies';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { useRecurringStore } from '../../../stores/useRecurringStore';
@@ -212,6 +213,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginBottom: 12,
   },
   endToggleLabel: {
+    ...font(theme),
     fontSize: 15,
     color: theme.text,
   },

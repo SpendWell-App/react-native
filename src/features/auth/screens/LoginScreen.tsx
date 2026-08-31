@@ -13,6 +13,7 @@ import TextField from '../../../components/ui/TextField';
 import { ApiError } from '../../../services';
 import { useAuthStore } from '../../../stores/useAuthStore';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import type { AuthStackScreenProps } from '../../../types';
 
@@ -114,23 +115,25 @@ const themedStyles = makeThemedStyles((theme) => ({
     padding: 24,
   },
   title: {
+    ...font(theme, 'bold'),
     fontSize: 28,
-    fontWeight: '700' as const,
     color: theme.text,
   },
   subtitle: {
+    ...font(theme),
     fontSize: 15,
     color: theme.textMuted,
     marginTop: 4,
     marginBottom: 24,
   },
   error: {
+    ...font(theme),
     fontSize: 14,
     color: theme.danger,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.danger,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     padding: 12,
     marginBottom: 16,
   },
@@ -146,11 +149,12 @@ const themedStyles = makeThemedStyles((theme) => ({
     opacity: 0.75,
   },
   linkText: {
+    ...font(theme),
     fontSize: 14,
     color: theme.textMuted,
   },
   linkAction: {
+    ...font(theme, 'semibold'),
     color: theme.primary,
-    fontWeight: '600' as const,
   },
 }));

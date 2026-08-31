@@ -14,6 +14,7 @@ import AccountPicker from '../../accounts/components/AccountPicker';
 import CategoryPicker from '../../categories/components/CategoryPicker';
 import { CURRENCY } from '../../../constants/currencies';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
@@ -193,6 +194,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginBottom: 12,
   },
   splitToggleLabel: {
+    ...font(theme),
     fontSize: 15,
     color: theme.text,
   },

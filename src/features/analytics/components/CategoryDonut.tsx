@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import { PieChart } from 'react-native-gifted-charts';
 
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { formatMinor } from '../../../utils/currency';
 import type { CategoryTotal } from '../hooks/useAnalyticsData';
@@ -59,11 +60,12 @@ const themedStyles = makeThemedStyles((theme) => ({
     alignItems: 'center' as const,
   },
   centerAmount: {
+    ...font(theme, 'bold'),
     fontSize: 16,
-    fontWeight: '700' as const,
     color: theme.text,
   },
   centerLabel: {
+    ...font(theme),
     fontSize: 12,
     color: theme.textMuted,
   },
@@ -83,13 +85,14 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginRight: 8,
   },
   legendName: {
+    ...font(theme),
     flex: 1,
     fontSize: 14,
     color: theme.text,
   },
   legendAmount: {
+    ...font(theme, 'semibold'),
     fontSize: 14,
-    fontWeight: '600' as const,
     color: theme.text,
   },
 }));

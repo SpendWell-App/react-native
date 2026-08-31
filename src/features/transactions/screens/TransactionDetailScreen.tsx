@@ -7,6 +7,7 @@ import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { useCategoriesStore } from '../../../stores/useCategoriesStore';
@@ -150,33 +151,37 @@ const themedStyles = makeThemedStyles((theme) => ({
     padding: 16,
   },
   amount: {
+    ...font(theme, 'bold'),
     fontSize: 28,
-    fontWeight: '700' as const,
     color: theme.text,
   },
   title: {
+    ...font(theme, 'semibold'),
     fontSize: 16,
-    fontWeight: '600' as const,
     color: theme.text,
     marginTop: 4,
   },
   description: {
+    ...font(theme),
     fontSize: 15,
     color: theme.textMuted,
     marginTop: 4,
   },
   meta: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
     marginTop: 4,
     textTransform: 'capitalize' as const,
   },
   label: {
+    ...font(theme),
     fontSize: 12,
     color: theme.textMuted,
     marginTop: 6,
   },
   value: {
+    ...font(theme),
     fontSize: 15,
     color: theme.text,
   },
@@ -186,8 +191,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginTop: 2,
   },
   splitAmount: {
+    ...font(theme, 'semibold'),
     fontSize: 15,
-    fontWeight: '600' as const,
     color: theme.text,
   },
   pressed: {

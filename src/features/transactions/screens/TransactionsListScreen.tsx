@@ -7,6 +7,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import SegmentedControl from '../../../components/ui/SegmentedControl';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { useFilteredTransactions } from '../hooks/useFilteredTransactions';
@@ -207,12 +208,13 @@ const themedStyles = makeThemedStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     paddingHorizontal: 10,
     marginBottom: 12,
     gap: 6,
   },
   searchInput: {
+    ...font(theme),
     flex: 1,
     paddingVertical: 8,
     fontSize: 15,
@@ -240,8 +242,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     paddingBottom: 24,
   },
   sectionTitle: {
+    ...font(theme, 'semibold'),
     fontSize: 13,
-    fontWeight: '600' as const,
     color: theme.textMuted,
     marginTop: 12,
     marginBottom: 6,
@@ -249,7 +251,7 @@ const themedStyles = makeThemedStyles((theme) => ({
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: theme.radii.pill,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
@@ -260,6 +262,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     borderColor: theme.primary,
   },
   chipLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.text,
   },

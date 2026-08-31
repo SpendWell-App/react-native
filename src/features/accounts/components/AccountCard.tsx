@@ -3,6 +3,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { formatMinor } from '../../../utils/currency';
 import type { Account } from '../../../types';
@@ -59,7 +60,7 @@ export default AccountCard;
 
 const themedStyles = makeThemedStyles((theme) => ({
   container: {
-    borderRadius: 12,
+    borderRadius: theme.radii.card,
     overflow: 'hidden' as const,
     marginBottom: 10,
   },
@@ -67,7 +68,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     backgroundColor: theme.surface,
-    borderRadius: 12,
+    borderRadius: theme.radii.card,
     borderWidth: 1,
     borderColor: theme.border,
     padding: 14,
@@ -91,18 +92,19 @@ const themedStyles = makeThemedStyles((theme) => ({
     flex: 1,
   },
   name: {
+    ...font(theme, 'semibold'),
     fontSize: 16,
-    fontWeight: '600' as const,
     color: theme.text,
   },
   type: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
     textTransform: 'capitalize' as const,
   },
   balance: {
+    ...font(theme, 'semibold'),
     fontSize: 16,
-    fontWeight: '600' as const,
     color: theme.text,
   },
   balanceNegative: {

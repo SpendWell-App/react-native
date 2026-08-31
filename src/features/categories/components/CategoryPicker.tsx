@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useCategoriesStore } from '../../../stores/useCategoriesStore';
 
@@ -53,12 +54,13 @@ const themedStyles = makeThemedStyles((theme) => ({
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: theme.radii.pill,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
   },
   label: {
+    ...font(theme),
     fontSize: 13,
     color: theme.text,
   },

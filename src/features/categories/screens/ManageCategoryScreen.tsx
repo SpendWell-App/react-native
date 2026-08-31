@@ -10,6 +10,7 @@ import { PALETTE } from '../../../constants/colors';
 import { CURRENCY } from '../../../constants/currencies';
 import { useCategoriesStore } from '../../../stores/useCategoriesStore';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { parseAmountInput } from '../../../utils/currency';
 import type { RootStackScreenProps } from '../../../types';
@@ -196,7 +197,7 @@ const themedStyles = makeThemedStyles((theme) => ({
   parentChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: theme.radii.pill,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
@@ -208,6 +209,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     borderColor: theme.primary,
   },
   parentChipLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.text,
   },

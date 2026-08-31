@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import CategoryListItem from '../components/CategoryListItem';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useCategoryTree } from '../hooks/useCategoryTree';
 import type {
@@ -93,6 +94,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     gap: 4,
   },
   addChildLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.primary,
   },

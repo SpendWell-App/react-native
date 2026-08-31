@@ -4,6 +4,7 @@ import Button from '../../../components/ui/Button';
 import SplitRow from './SplitRow';
 import type { SplitDraft } from './SplitRow';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { formatMinor, parseAmountInput } from '../../../utils/currency';
 import { newId } from '../../../utils/id';
@@ -71,12 +72,14 @@ export default SplitEditor;
 
 const themedStyles = makeThemedStyles((theme) => ({
   remainderInvalid: {
+    ...font(theme),
     fontSize: 13,
     color: theme.danger,
     textAlign: 'center' as const,
     marginVertical: 6,
   },
   remainderOk: {
+    ...font(theme),
     fontSize: 13,
     color: theme.income,
     textAlign: 'center' as const,

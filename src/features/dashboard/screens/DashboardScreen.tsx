@@ -11,6 +11,7 @@ import { useAccountBalances } from '../../accounts/hooks/useAccountBalances';
 import { useDueSoon } from '../../recurring/hooks/useDueSoon';
 import TransactionListItem from '../../transactions/components/TransactionListItem';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useSummaryStore } from '../../../stores/useSummaryStore';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
@@ -203,12 +204,13 @@ const themedStyles = makeThemedStyles((theme) => ({
     padding: 24,
   },
   totalLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
   },
   totalAmount: {
+    ...font(theme, 'bold'),
     fontSize: 28,
-    fontWeight: '700' as const,
     color: theme.text,
     marginTop: 2,
   },
@@ -221,12 +223,13 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginTop: 8,
   },
   monthLabel: {
+    ...font(theme),
     fontSize: 12,
     color: theme.textMuted,
   },
   monthAmount: {
+    ...font(theme, 'semibold'),
     fontSize: 18,
-    fontWeight: '600' as const,
     marginTop: 2,
   },
   monthIncome: {
@@ -236,6 +239,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     color: theme.expense,
   },
   budget: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
     marginTop: 10,
@@ -255,12 +259,13 @@ const themedStyles = makeThemedStyles((theme) => ({
     justifyContent: 'center' as const,
     gap: 6,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
   },
   quickLinkLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.primary,
   },
@@ -268,8 +273,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     opacity: 0.75,
   },
   sectionTitle: {
+    ...font(theme, 'semibold'),
     fontSize: 13,
-    fontWeight: '600' as const,
     color: theme.textMuted,
     marginTop: 12,
     marginBottom: 8,
@@ -281,10 +286,12 @@ const themedStyles = makeThemedStyles((theme) => ({
     paddingVertical: 4,
   },
   dueName: {
+    ...font(theme),
     fontSize: 15,
     color: theme.text,
   },
   dueMeta: {
+    ...font(theme),
     fontSize: 14,
     color: theme.textMuted,
   },

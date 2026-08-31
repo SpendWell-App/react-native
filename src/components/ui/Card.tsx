@@ -19,7 +19,7 @@ export default Card;
 const themedStyles = makeThemedStyles((theme) => ({
   card: {
     backgroundColor: theme.surface,
-    borderRadius: 12,
+    borderRadius: theme.radii.card,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,

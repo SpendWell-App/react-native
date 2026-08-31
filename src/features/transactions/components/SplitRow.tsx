@@ -5,6 +5,7 @@ import IconSymbol from '../../../components/ui/IconSymbol';
 import TextField from '../../../components/ui/TextField';
 import CategoryPicker from '../../categories/components/CategoryPicker';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 
 export type SplitDraft = {
@@ -60,7 +61,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
-    borderRadius: 10,
+    borderRadius: theme.radii.card,
     padding: 10,
     marginBottom: 8,
   },
@@ -71,8 +72,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginBottom: 6,
   },
   title: {
+    ...font(theme, 'semibold'),
     fontSize: 13,
-    fontWeight: '600' as const,
     color: theme.textMuted,
   },
   inputs: {

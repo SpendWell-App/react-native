@@ -2,6 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {
+  InstrumentSerif_400Regular,
+  useFonts,
+} from '@expo-google-fonts/instrument-serif';
+import {
+  SpaceGrotesk_400Regular,
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
+} from '@expo-google-fonts/space-grotesk';
+import {
   createNavigationContainerRef,
   DarkTheme,
   DefaultTheme,
@@ -28,6 +38,7 @@ import { useSettingsStore } from './src/stores/useSettingsStore';
 import { useSummaryStore } from './src/stores/useSummaryStore';
 import { useUiVariantStore } from './src/stores/useUiVariantStore';
 import { makeThemedStyles } from './src/theme/themedStyles';
+import { font } from './src/theme/typography';
 import { useTheme } from './src/theme/useTheme';
 import type { AuthStackParamList, RootStackParamList } from './src/types';
 
@@ -55,6 +66,16 @@ function App() {
   // genuinely absent when the provider is skipped for a missing key.
   const posthog = usePostHog();
   const lastScreen = useRef<string | null>(null);
+  // Bundled with the app rather than fetched, so this resolves quickly. The
+  // faces load whichever variant wins: the hook cannot be called
+  // conditionally, and the flag is not settled this early anyway.
+  const [fontsLoaded] = useFonts({
+    InstrumentSerif_400Regular,
+    SpaceGrotesk_400Regular,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+  });
   const uiFlag = useFeatureFlag(UI_VARIANT_FLAG);
   const variantResolved = useUiVariantStore((state) => state.resolved);
   const resolveVariant = useUiVariantStore((state) => state.resolve);
@@ -175,6 +196,7 @@ function App() {
   // moment after launch.
   const loading =
     !settingsReady ||
+    !fontsLoaded ||
     !variantResolved ||
     status === 'loading' ||
     (status === 'authenticated' && !dataReady);
@@ -239,12 +261,13 @@ const themedStyles = makeThemedStyles((theme) => ({
     padding: 24,
   },
   errorTitle: {
+    ...font(theme, 'semibold'),
     fontSize: 18,
-    fontWeight: '600' as const,
     color: theme.text,
     textAlign: 'center' as const,
   },
   errorMessage: {
+    ...font(theme),
     fontSize: 14,
     color: theme.textMuted,
     textAlign: 'center' as const,
