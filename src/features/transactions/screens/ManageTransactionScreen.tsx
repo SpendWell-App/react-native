@@ -1,6 +1,8 @@
 import { byVariant } from '../../../variants/byVariant';
 import ClassicManageTransactionScreen from './variants/ManageTransactionScreen.classic';
+import LedgerManageTransactionScreen from './variants/ManageTransactionScreen.ledger';
 
-// The Ledger arm lands with the redesigned screens; until then both variants
-// resolve to the classic one.
-export default byVariant({ classic: ClassicManageTransactionScreen });
+export default byVariant({
+  classic: ClassicManageTransactionScreen,
+  ledger: LedgerManageTransactionScreen,
+});
