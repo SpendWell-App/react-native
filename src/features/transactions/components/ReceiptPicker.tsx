@@ -5,6 +5,7 @@ import ReceiptViewer from './ReceiptViewer';
 import Button from '../../../components/ui/Button';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { newId } from '../../../utils/id';
 import { pickReceiptImage, receiptUri } from '../utils/receipts';
@@ -87,6 +88,7 @@ export default ReceiptPicker;
 
 const themedStyles = makeThemedStyles((theme) => ({
   empty: {
+    ...font(theme),
     fontSize: 14,
     color: theme.textMuted,
     marginBottom: 8,
@@ -99,7 +101,7 @@ const themedStyles = makeThemedStyles((theme) => ({
   },
   thumbnail: {
     width: 96,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     borderWidth: 1,
     borderColor: theme.border,
     backgroundColor: theme.background,
@@ -119,6 +121,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     justifyContent: 'center' as const,
   },
   remove: {
+    ...font(theme),
     fontSize: 12,
     color: theme.danger,
   },

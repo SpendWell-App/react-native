@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { makeThemedStyles } from '../../theme/themedStyles';
+import { font } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
 type EmptyStateProps = {
@@ -30,13 +31,14 @@ const themedStyles = makeThemedStyles((theme) => ({
     padding: 24,
   },
   title: {
+    ...font(theme, 'semibold'),
     fontSize: 17,
-    fontWeight: '600' as const,
     color: theme.text,
     marginBottom: 6,
     textAlign: 'center' as const,
   },
   message: {
+    ...font(theme),
     fontSize: 14,
     color: theme.textMuted,
     textAlign: 'center' as const,

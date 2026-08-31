@@ -5,6 +5,7 @@ import type { DateTimePickerEvent } from '@react-native-community/datetimepicker
 
 import IconSymbol from './IconSymbol';
 import { makeThemedStyles } from '../../theme/themedStyles';
+import { font } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 import { formatDate, formatDateTime } from '../../utils/date';
 
@@ -80,6 +81,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginBottom: 12,
   },
   label: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
     marginBottom: 4,
@@ -91,7 +93,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
@@ -99,6 +101,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     opacity: 0.75,
   },
   value: {
+    ...font(theme),
     fontSize: 16,
     color: theme.text,
   },

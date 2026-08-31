@@ -44,7 +44,7 @@ const themedStyles = makeThemedStyles((theme) => ({
   icon: {
     width: 40,
     height: 40,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     backgroundColor: theme.surface,

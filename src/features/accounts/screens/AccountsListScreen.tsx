@@ -6,6 +6,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import ScreenContainer from '../../../components/ui/ScreenContainer';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useAccountBalances } from '../hooks/useAccountBalances';
 import type {
@@ -94,8 +95,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     padding: 16,
   },
   archivedTitle: {
+    ...font(theme, 'semibold'),
     fontSize: 13,
-    fontWeight: '600' as const,
     color: theme.textMuted,
     marginTop: 12,
     marginBottom: 8,

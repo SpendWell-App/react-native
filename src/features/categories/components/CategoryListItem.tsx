@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { formatMinor } from '../../../utils/currency';
 import type { Category } from '../../../types';
@@ -41,7 +42,7 @@ export default CategoryListItem;
 
 const themedStyles = makeThemedStyles((theme) => ({
   container: {
-    borderRadius: 10,
+    borderRadius: theme.radii.card,
     overflow: 'hidden' as const,
     marginBottom: 6,
   },
@@ -54,7 +55,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
-    borderRadius: 10,
+    borderRadius: theme.radii.card,
     padding: 10,
   },
   pressed: {
@@ -63,17 +64,19 @@ const themedStyles = makeThemedStyles((theme) => ({
   iconCircle: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: theme.radii.pill,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     marginRight: 10,
   },
   name: {
+    ...font(theme),
     flex: 1,
     fontSize: 15,
     color: theme.text,
   },
   budget: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
   },

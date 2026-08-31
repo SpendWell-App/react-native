@@ -5,6 +5,7 @@ import ReceiptViewer from './ReceiptViewer';
 import Button from '../../../components/ui/Button';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { api } from '../../../services';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
@@ -101,6 +102,7 @@ export default AttachmentSection;
 
 const themedStyles = makeThemedStyles((theme) => ({
   empty: {
+    ...font(theme),
     fontSize: 14,
     color: theme.textMuted,
     marginBottom: 8,
@@ -113,7 +115,7 @@ const themedStyles = makeThemedStyles((theme) => ({
   },
   thumbnail: {
     width: 96,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     borderWidth: 1,
     borderColor: theme.border,
     backgroundColor: theme.background,
@@ -134,10 +136,12 @@ const themedStyles = makeThemedStyles((theme) => ({
     gap: 2,
   },
   thumbnailLabel: {
+    ...font(theme),
     fontSize: 11,
     color: theme.textMuted,
   },
   remove: {
+    ...font(theme),
     fontSize: 12,
     color: theme.danger,
   },

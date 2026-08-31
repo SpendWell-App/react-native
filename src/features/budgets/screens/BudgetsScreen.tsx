@@ -8,6 +8,7 @@ import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useCategoriesStore } from '../../../stores/useCategoriesStore';
 import { formatMinor } from '../../../utils/currency';
@@ -109,21 +110,23 @@ const themedStyles = makeThemedStyles((theme) => ({
     paddingBottom: 32,
   },
   summaryLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
   },
   summaryAmount: {
+    ...font(theme, 'bold'),
     fontSize: 26,
-    fontWeight: '700' as const,
     color: theme.text,
     marginTop: 2,
   },
   summaryOf: {
+    ...font(theme),
     fontSize: 15,
-    fontWeight: '400' as const,
     color: theme.textMuted,
   },
   summaryRemaining: {
+    ...font(theme),
     fontSize: 14,
     color: theme.income,
     marginTop: 4,
@@ -132,8 +135,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     color: theme.danger,
   },
   sectionTitle: {
+    ...font(theme, 'semibold'),
     fontSize: 13,
-    fontWeight: '600' as const,
     color: theme.textMuted,
     marginTop: 12,
     marginBottom: 8,
@@ -154,11 +157,13 @@ const themedStyles = makeThemedStyles((theme) => ({
     borderRadius: 5,
   },
   unbudgetedName: {
+    ...font(theme),
     flex: 1,
     fontSize: 15,
     color: theme.text,
   },
   setBudget: {
+    ...font(theme),
     fontSize: 13,
     color: theme.primary,
   },

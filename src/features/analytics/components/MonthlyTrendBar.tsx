@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import { BarChart } from 'react-native-gifted-charts';
 
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import type { MonthTotals } from '../hooks/useAnalyticsData';
 
@@ -63,6 +64,7 @@ export default MonthlyTrendBar;
 
 const themedStyles = makeThemedStyles((theme) => ({
   axisText: {
+    ...font(theme),
     fontSize: 11,
     color: theme.textMuted,
   },
@@ -79,6 +81,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     borderRadius: 5,
   },
   legendLabel: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
     marginRight: 10,

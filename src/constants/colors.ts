@@ -1,4 +1,50 @@
+// A loaded font family already encodes its weight, so a themed text style
+// sets a family or a numeric weight, never both. Null means the platform's
+// own face, which is what the classic UI has always used.
+export type FontRole = 'regular' | 'medium' | 'semibold' | 'bold' | 'display';
+
+export type ThemeFonts = Record<FontRole, string | null>;
+
+export type ThemeRadii = {
+  card: number;
+  control: number;
+  field: number;
+  pill: number;
+};
+
+const SYSTEM_FONTS: ThemeFonts = {
+  regular: null,
+  medium: null,
+  semibold: null,
+  bold: null,
+  display: null,
+};
+
+const LEDGER_FONTS: ThemeFonts = {
+  regular: 'SpaceGrotesk_400Regular',
+  medium: 'SpaceGrotesk_500Medium',
+  semibold: 'SpaceGrotesk_600SemiBold',
+  bold: 'SpaceGrotesk_700Bold',
+  display: 'InstrumentSerif_400Regular',
+};
+
+const CLASSIC_RADII: ThemeRadii = {
+  card: 12,
+  control: 8,
+  field: 8,
+  pill: 16,
+};
+
+const LEDGER_RADII: ThemeRadii = {
+  card: 18,
+  control: 14,
+  field: 14,
+  pill: 999,
+};
+
 export type Theme = {
+  fonts: ThemeFonts;
+  radii: ThemeRadii;
   // Lets callers branch on the scheme without comparing theme identities,
   // which stops working the moment there is more than one dark theme.
   isDark: boolean;
@@ -19,6 +65,8 @@ export type Theme = {
 };
 
 export const lightTheme: Theme = {
+  fonts: SYSTEM_FONTS,
+  radii: CLASSIC_RADII,
   isDark: false,
   primary: '#2E86AB',
   primarySoft: '#E4EFF5',
@@ -37,6 +85,8 @@ export const lightTheme: Theme = {
 };
 
 export const darkTheme: Theme = {
+  fonts: SYSTEM_FONTS,
+  radii: CLASSIC_RADII,
   isDark: true,
   primary: '#4DA3CB',
   primarySoft: '#1E2E38',
@@ -60,6 +110,8 @@ export const darkTheme: Theme = {
 // warning colour means something when it appears.
 
 export const ledgerLightTheme: Theme = {
+  fonts: LEDGER_FONTS,
+  radii: LEDGER_RADII,
   isDark: false,
   primary: '#12503C',
   primarySoft: '#E4EDE6',
@@ -78,6 +130,8 @@ export const ledgerLightTheme: Theme = {
 };
 
 export const ledgerDarkTheme: Theme = {
+  fonts: LEDGER_FONTS,
+  radii: LEDGER_RADII,
   isDark: true,
   primary: '#4E9E7F',
   primarySoft: '#23372E',

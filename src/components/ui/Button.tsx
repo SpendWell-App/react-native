@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { makeThemedStyles } from '../../theme/themedStyles';
+import { font } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
 type ButtonProps = {
@@ -38,7 +39,7 @@ export default Button;
 
 const themedStyles = makeThemedStyles((theme) => ({
   container: {
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     overflow: 'hidden' as const,
   },
   disabled: {
@@ -56,9 +57,9 @@ const themedStyles = makeThemedStyles((theme) => ({
     opacity: 0.75,
   },
   title: {
+    ...font(theme, 'semibold'),
     color: theme.onPrimary,
     fontSize: 16,
-    fontWeight: '600' as const,
   },
   flatTitle: {
     color: theme.primary,

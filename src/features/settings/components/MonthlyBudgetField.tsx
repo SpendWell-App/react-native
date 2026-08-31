@@ -4,6 +4,7 @@ import { Alert, Text, View } from 'react-native';
 import Button from '../../../components/ui/Button';
 import TextField from '../../../components/ui/TextField';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useSummaryStore } from '../../../stores/useSummaryStore';
 
@@ -58,6 +59,7 @@ export default MonthlyBudgetField;
 
 const themedStyles = makeThemedStyles((theme) => ({
   hint: {
+    ...font(theme),
     fontSize: 12,
     color: theme.textMuted,
     marginTop: -4,

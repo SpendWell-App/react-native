@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { makeThemedStyles } from '../../theme/themedStyles';
+import { font } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
 type SegmentedControlProps = {
@@ -46,7 +47,7 @@ const themedStyles = makeThemedStyles((theme) => ({
   container: {
     flexDirection: 'row' as const,
     backgroundColor: theme.border,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     padding: 2,
     marginBottom: 12,
   },
@@ -54,7 +55,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     flex: 1,
     paddingVertical: 8,
     alignItems: 'center' as const,
-    borderRadius: 6,
+    borderRadius: theme.radii.control - 2,
   },
   segmentActive: {
     backgroundColor: theme.surface,
@@ -63,11 +64,12 @@ const themedStyles = makeThemedStyles((theme) => ({
     opacity: 0.75,
   },
   label: {
+    ...font(theme),
     fontSize: 14,
     color: theme.textMuted,
   },
   labelActive: {
+    ...font(theme, 'semibold'),
     color: theme.text,
-    fontWeight: '600' as const,
   },
 }));

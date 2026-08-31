@@ -2,6 +2,7 @@ import { Pressable, Switch, Text, View } from 'react-native';
 
 import IconSymbol from '../../../components/ui/IconSymbol';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useCategoriesStore } from '../../../stores/useCategoriesStore';
 import { formatMinor } from '../../../utils/currency';
@@ -79,7 +80,7 @@ export default RecurringListItem;
 
 const themedStyles = makeThemedStyles((theme) => ({
   container: {
-    borderRadius: 10,
+    borderRadius: theme.radii.card,
     overflow: 'hidden' as const,
     marginBottom: 6,
   },
@@ -89,7 +90,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
-    borderRadius: 10,
+    borderRadius: theme.radii.card,
     padding: 12,
     gap: 8,
   },
@@ -107,16 +108,18 @@ const themedStyles = makeThemedStyles((theme) => ({
     flex: 1,
   },
   name: {
+    ...font(theme),
     fontSize: 15,
     color: theme.text,
   },
   meta: {
+    ...font(theme),
     fontSize: 12,
     color: theme.textMuted,
   },
   amount: {
+    ...font(theme, 'semibold'),
     fontSize: 15,
-    fontWeight: '600' as const,
     color: theme.text,
   },
 }));

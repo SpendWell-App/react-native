@@ -11,6 +11,7 @@ import {
 import type { KeyboardTypeOptions, TextInputProps } from 'react-native';
 
 import { makeThemedStyles } from '../../theme/themedStyles';
+import { font } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
 // iOS pad keyboards have no return key, so a field using one can only be
@@ -92,15 +93,17 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginBottom: 12,
   },
   label: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
     marginBottom: 4,
   },
   input: {
+    ...font(theme),
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
-    borderRadius: 8,
+    borderRadius: theme.radii.control,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
@@ -110,6 +113,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     borderColor: theme.danger,
   },
   error: {
+    ...font(theme),
     fontSize: 12,
     color: theme.danger,
     marginTop: 4,
@@ -126,8 +130,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     paddingVertical: 10,
   },
   accessoryLabel: {
+    ...font(theme, 'semibold'),
     fontSize: 16,
-    fontWeight: '600' as const,
     color: theme.primary,
   },
   pressed: {

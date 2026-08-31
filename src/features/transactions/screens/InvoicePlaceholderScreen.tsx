@@ -5,6 +5,7 @@ import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import ScreenContainer from '../../../components/ui/ScreenContainer';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
 import type { RootStackScreenProps } from '../../../types';
@@ -41,8 +42,8 @@ export default InvoicePlaceholderScreen;
 
 const themedStyles = makeThemedStyles((theme) => ({
   title: {
+    ...font(theme, 'semibold'),
     fontSize: 16,
-    fontWeight: '600' as const,
     color: theme.text,
     marginBottom: 8,
   },

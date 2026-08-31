@@ -5,6 +5,7 @@ import IconSymbol from '../../../components/ui/IconSymbol';
 import ScreenContainer from '../../../components/ui/ScreenContainer';
 import SegmentedControl from '../../../components/ui/SegmentedControl';
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useAuthStore } from '../../../stores/useAuthStore';
 import { useSettingsStore } from '../../../stores/useSettingsStore';
@@ -88,17 +89,18 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginBottom: 16,
   },
   accountName: {
+    ...font(theme, 'semibold'),
     fontSize: 18,
-    fontWeight: '600' as const,
     color: theme.text,
   },
   accountEmail: {
+    ...font(theme),
     fontSize: 14,
     color: theme.textMuted,
     marginTop: 2,
   },
   rowContainer: {
-    borderRadius: 10,
+    borderRadius: theme.radii.card,
     overflow: 'hidden' as const,
     marginBottom: 8,
   },
@@ -108,7 +110,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.border,
-    borderRadius: 10,
+    borderRadius: theme.radii.card,
     padding: 14,
     gap: 12,
   },
@@ -116,6 +118,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     opacity: 0.75,
   },
   label: {
+    ...font(theme),
     flex: 1,
     fontSize: 15,
     color: theme.text,
@@ -127,8 +130,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     color: theme.danger,
   },
   themeLabel: {
+    ...font(theme, 'semibold'),
     fontSize: 13,
-    fontWeight: '600' as const,
     color: theme.textMuted,
     marginTop: 16,
     marginBottom: 8,

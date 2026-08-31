@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { makeThemedStyles } from '../../../theme/themedStyles';
+import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { formatMinor } from '../../../utils/currency';
 import type { BudgetRow } from '../hooks/useAnalyticsData';
@@ -54,16 +55,18 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginBottom: 4,
   },
   name: {
+    ...font(theme),
     fontSize: 14,
     color: theme.text,
   },
   amounts: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
   },
   amountsOver: {
+    ...font(theme, 'semibold'),
     color: theme.danger,
-    fontWeight: '600' as const,
   },
   track: {
     height: 8,

@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import type { ReactNode } from 'react';
 
 import { makeThemedStyles } from '../../theme/themedStyles';
+import { font } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
 type FormRowProps = {
@@ -28,6 +29,7 @@ const themedStyles = makeThemedStyles((theme) => ({
     marginBottom: 12,
   },
   label: {
+    ...font(theme),
     fontSize: 13,
     color: theme.textMuted,
     marginBottom: 4,
