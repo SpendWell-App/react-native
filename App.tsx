@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -8,7 +8,7 @@ import {
   NavigationContainer,
 } from '@react-navigation/native';
 import * as Sentry from '@sentry/react-native';
-import { PostHogProvider } from 'posthog-react-native';
+import { PostHogProvider, usePostHog } from 'posthog-react-native';
 
 import Button from './src/components/ui/Button';
 import AuthNavigator from './src/navigation/AuthNavigator';
@@ -24,11 +24,13 @@ import { useSettingsStore } from './src/stores/useSettingsStore';
 import { useSummaryStore } from './src/stores/useSummaryStore';
 import { makeThemedStyles } from './src/theme/themedStyles';
 import { useTheme } from './src/theme/useTheme';
+import type { AuthStackParamList, RootStackParamList } from './src/types';
 
 // Module scope so the SDK is installed before any screen can throw. The ref is
 // here rather than in a hook because App returns early while loading, and a
 // hook would have to sit above those returns to stay legal.
-const navigationRef = createNavigationContainerRef();
+const navigationRef =
+  createNavigationContainerRef<RootStackParamList & AuthStackParamList>();
 const navigationIntegration = Sentry.reactNavigationIntegration();
 
 Sentry.init({
@@ -44,6 +46,10 @@ function App() {
   const [dataReady, setDataReady] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const status = useAuthStore((state) => state.status);
+  // Typed as PostHog, but the context default is undefined, so this is
+  // genuinely absent when the provider is skipped for a missing key.
+  const posthog = usePostHog();
+  const lastScreen = useRef<string | null>(null);
   const theme = useTheme();
   const styles = themedStyles(theme);
   const isDark = theme === darkTheme;
@@ -99,6 +105,17 @@ function App() {
     loadData();
   }, [status, loadData]);
 
+  // React Navigation v7 broke the SDK's own screen autocapture, so screens are
+  // reported by hand. State changes fire on param changes too, hence the guard.
+  function screenChangeHandler() {
+    const current = navigationRef.getCurrentRoute()?.name ?? null;
+    if (!current || current === lastScreen.current) {
+      return;
+    }
+    lastScreen.current = current;
+    posthog?.screen(current);
+  }
+
   const navTheme = {
     ...(isDark ? DarkTheme : DefaultTheme),
     colors: {
@@ -143,7 +160,13 @@ function App() {
       <NavigationContainer
         theme={navTheme}
         ref={navigationRef}
-        onReady={() => navigationIntegration.registerNavigationContainer(navigationRef)}
+        onReady={() => {
+          navigationIntegration.registerNavigationContainer(navigationRef);
+          // onStateChange only fires on changes, so the opening screen of each
+          // session would otherwise go unreported.
+          screenChangeHandler();
+        }}
+        onStateChange={screenChangeHandler}
       >
         {status === 'authenticated' ? <RootNavigator /> : <AuthNavigator />}
       </NavigationContainer>
@@ -151,9 +174,6 @@ function App() {
   );
 }
 
-// Autocapture is left off deliberately: this app's screens are full of
-// transaction titles and amounts, and captured touches would carry them.
-// Events get added by hand instead.
 function Root() {
   if (!POSTHOG_API_KEY) {
     return <App />;
@@ -162,8 +182,13 @@ function Root() {
   return (
     <PostHogProvider
       apiKey={POSTHOG_API_KEY}
-      options={{ host: POSTHOG_HOST }}
-      autocapture={false}
+      options={{ host: POSTHOG_HOST, captureAppLifecycleEvents: true }}
+      autocapture={{
+        // Touches carry the labels of whatever was pressed, which here means
+        // transaction titles and amounts. Screens are captured by hand below.
+        captureTouches: false,
+        captureScreens: false,
+      }}
     >
       <App />
     </PostHogProvider>
