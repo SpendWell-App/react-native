@@ -8,11 +8,13 @@ import {
   NavigationContainer,
 } from '@react-navigation/native';
 import * as Sentry from '@sentry/react-native';
+import { PostHogProvider } from 'posthog-react-native';
 
 import Button from './src/components/ui/Button';
 import AuthNavigator from './src/navigation/AuthNavigator';
 import RootNavigator from './src/navigation/RootNavigator';
 import { darkTheme } from './src/constants/colors';
+import { POSTHOG_API_KEY, POSTHOG_HOST } from './src/constants/config';
 import { useAccountsStore } from './src/stores/useAccountsStore';
 import { useAuthStore } from './src/stores/useAuthStore';
 import { useCategoriesStore } from './src/stores/useCategoriesStore';
@@ -149,7 +151,26 @@ function App() {
   );
 }
 
-export default Sentry.wrap(App);
+// Autocapture is left off deliberately: this app's screens are full of
+// transaction titles and amounts, and captured touches would carry them.
+// Events get added by hand instead.
+function Root() {
+  if (!POSTHOG_API_KEY) {
+    return <App />;
+  }
+
+  return (
+    <PostHogProvider
+      apiKey={POSTHOG_API_KEY}
+      options={{ host: POSTHOG_HOST }}
+      autocapture={false}
+    >
+      <App />
+    </PostHogProvider>
+  );
+}
+
+export default Sentry.wrap(Root);
 
 const themedStyles = makeThemedStyles((theme) => ({
   loading: {
