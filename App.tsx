@@ -8,13 +8,17 @@ import {
   NavigationContainer,
 } from '@react-navigation/native';
 import * as Sentry from '@sentry/react-native';
-import { PostHogProvider, usePostHog } from 'posthog-react-native';
+import { PostHogProvider, useFeatureFlag, usePostHog } from 'posthog-react-native';
 
 import Button from './src/components/ui/Button';
 import AuthNavigator from './src/navigation/AuthNavigator';
 import RootNavigator from './src/navigation/RootNavigator';
-import { darkTheme } from './src/constants/colors';
-import { POSTHOG_API_KEY, POSTHOG_HOST } from './src/constants/config';
+import {
+  POSTHOG_API_KEY,
+  POSTHOG_HOST,
+  UI_VARIANT_FLAG,
+  UI_VARIANT_TIMEOUT_MS,
+} from './src/constants/config';
 import { useAccountsStore } from './src/stores/useAccountsStore';
 import { useAuthStore } from './src/stores/useAuthStore';
 import { useCategoriesStore } from './src/stores/useCategoriesStore';
@@ -22,6 +26,7 @@ import { useTransactionsStore } from './src/stores/useTransactionsStore';
 import { useRecurringStore } from './src/stores/useRecurringStore';
 import { useSettingsStore } from './src/stores/useSettingsStore';
 import { useSummaryStore } from './src/stores/useSummaryStore';
+import { useUiVariantStore } from './src/stores/useUiVariantStore';
 import { makeThemedStyles } from './src/theme/themedStyles';
 import { useTheme } from './src/theme/useTheme';
 import type { AuthStackParamList, RootStackParamList } from './src/types';
@@ -50,9 +55,32 @@ function App() {
   // genuinely absent when the provider is skipped for a missing key.
   const posthog = usePostHog();
   const lastScreen = useRef<string | null>(null);
+  const uiFlag = useFeatureFlag(UI_VARIANT_FLAG);
+  const variantResolved = useUiVariantStore((state) => state.resolved);
+  const resolveVariant = useUiVariantStore((state) => state.resolve);
   const theme = useTheme();
   const styles = themedStyles(theme);
-  const isDark = theme === darkTheme;
+  const isDark = theme.isDark;
+
+  // undefined means the flags have not landed yet. Multivariate flags report
+  // their variant key, boolean ones report true.
+  useEffect(() => {
+    if (uiFlag === undefined) {
+      return;
+    }
+    resolveVariant(uiFlag === true || uiFlag === 'ledger' ? 'ledger' : 'classic');
+  }, [uiFlag, resolveVariant]);
+
+  // Offline, or with a slow network, the flags may never arrive. Settling on
+  // the classic UI is better than holding the splash indefinitely; resolve()
+  // ignores this once a real answer has landed.
+  useEffect(() => {
+    const timer = setTimeout(
+      () => resolveVariant('classic'),
+      UI_VARIANT_TIMEOUT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [resolveVariant]);
 
   useEffect(() => {
     async function bootstrap() {
@@ -143,8 +171,13 @@ function App() {
     );
   }
 
+  // Waiting on the variant here keeps the whole app from visibly repainting a
+  // moment after launch.
   const loading =
-    !settingsReady || status === 'loading' || (status === 'authenticated' && !dataReady);
+    !settingsReady ||
+    !variantResolved ||
+    status === 'loading' ||
+    (status === 'authenticated' && !dataReady);
 
   if (loading) {
     return (
