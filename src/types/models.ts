@@ -173,3 +173,7 @@ export type AuthSession = {
 // ---------- Settings ----------
 
 export type ThemeMode = 'system' | 'light' | 'dark';
+
+// Which visual language the app renders in. Chosen by a PostHog flag at
+// startup, not by the user, so it is not part of stored settings.
+export type UiVariant = 'classic' | 'ledger';

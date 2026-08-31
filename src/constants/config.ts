@@ -16,3 +16,11 @@ export const POSTHOG_API_KEY = process.env.EXPO_PUBLIC_POSTHOG_API_KEY ?? null;
 // EU cloud, matching the region Sentry already reports this project to.
 export const POSTHOG_HOST =
   process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
+
+// PostHog flag deciding which visual language the app renders in. A boolean
+// flag, or a multivariate one whose variant key is 'ledger'.
+export const UI_VARIANT_FLAG = 'ui-ledger';
+
+// Flags are fetched over the network and can be slow or absent offline. The
+// splash waits this long for an answer before settling on the classic UI.
+export const UI_VARIANT_TIMEOUT_MS = 2000;

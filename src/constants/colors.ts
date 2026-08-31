@@ -1,5 +1,9 @@
 export type Theme = {
+  // Lets callers branch on the scheme without comparing theme identities,
+  // which stops working the moment there is more than one dark theme.
+  isDark: boolean;
   primary: string;
+  primarySoft: string;
   accent: string;
   background: string;
   surface: string;
@@ -15,7 +19,9 @@ export type Theme = {
 };
 
 export const lightTheme: Theme = {
+  isDark: false,
   primary: '#2E86AB',
+  primarySoft: '#E4EFF5',
   accent: '#F18F01',
   background: '#F4F6F8',
   surface: '#FFFFFF',
@@ -31,7 +37,9 @@ export const lightTheme: Theme = {
 };
 
 export const darkTheme: Theme = {
+  isDark: true,
   primary: '#4DA3CB',
+  primarySoft: '#1E2E38',
   accent: '#F1A33C',
   background: '#12181F',
   surface: '#1C242E',
@@ -44,6 +52,48 @@ export const darkTheme: Theme = {
   danger: '#E06052',
   ripple: '#3A4754',
   onPrimary: '#FFFFFF',
+};
+
+// ---------- Ledger ----------
+// Warm paper and ink with a deep pine primary. Expense amounts are plain ink
+// rather than red here; red is kept for over-budget and overdrawn, so a
+// warning colour means something when it appears.
+
+export const ledgerLightTheme: Theme = {
+  isDark: false,
+  primary: '#12503C',
+  primarySoft: '#E4EDE6',
+  accent: '#DCE96A',
+  background: '#F3EFE7',
+  surface: '#FCFAF6',
+  text: '#171310',
+  textMuted: '#736B60',
+  border: '#E4DCCE',
+  income: '#00784E',
+  expense: '#171310',
+  transfer: '#3350B8',
+  danger: '#B3341F',
+  ripple: '#E0D8CA',
+  onPrimary: '#FCFAF6',
+};
+
+export const ledgerDarkTheme: Theme = {
+  isDark: true,
+  primary: '#4E9E7F',
+  primarySoft: '#23372E',
+  accent: '#DCE96A',
+  background: '#17140F',
+  surface: '#201C16',
+  text: '#F2EDE4',
+  textMuted: '#A79D8F',
+  border: '#332D25',
+  income: '#4FB98A',
+  expense: '#F2EDE4',
+  transfer: '#7C90DD',
+  danger: '#E4705A',
+  ripple: '#3B342B',
+  // The lighter pine needs dark type on it to stay legible.
+  onPrimary: '#10201A',
 };
 
 // Category/account color choices — readable on both themes.
