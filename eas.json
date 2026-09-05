@@ -10,7 +10,7 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.rezasal.tech/api",
-        "EXPO_PUBLIC_SENTRY_DSN": "https://f54a22600c57832cec24647c7a575b65@o4511875059417088.ingest.de.sentry.io/4511955312312400"
+        "EXPO_PUBLIC_SENTRY_DSN": "https://62f0c10b57ef614a1a0314fd813f5a26@o4511875059417088.ingest.de.sentry.io/4511955315261520"
       }
     },
     "preview": {
@@ -21,7 +21,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.rezasal.tech/api",
-        "EXPO_PUBLIC_SENTRY_DSN": "https://f54a22600c57832cec24647c7a575b65@o4511875059417088.ingest.de.sentry.io/4511955312312400"
+        "EXPO_PUBLIC_SENTRY_DSN": "https://62f0c10b57ef614a1a0314fd813f5a26@o4511875059417088.ingest.de.sentry.io/4511955315261520"
       }
     },
     "production": {
@@ -29,7 +29,7 @@
       "environment": "production",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.rezasal.tech/api",
-        "EXPO_PUBLIC_SENTRY_DSN": "https://f54a22600c57832cec24647c7a575b65@o4511875059417088.ingest.de.sentry.io/4511955312312400"
+        "EXPO_PUBLIC_SENTRY_DSN": "https://62f0c10b57ef614a1a0314fd813f5a26@o4511875059417088.ingest.de.sentry.io/4511955315261520"
       }
     }
   },
