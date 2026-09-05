@@ -19,6 +19,7 @@ import { useAccountsStore } from '../../../../stores/useAccountsStore';
 import { useTransactionsStore } from '../../../../stores/useTransactionsStore';
 import { formatMinor, parseAmountInput } from '../../../../utils/currency';
 import { newId } from '../../../../utils/id';
+import { reportError } from '../../../../utils/reporting';
 import { saveReceipts, toReceiptDrafts } from '../../utils/receipts';
 import type { ReceiptDraft } from '../../utils/receipts';
 import type { RootStackScreenProps, Split } from '../../../../types';
@@ -123,7 +124,7 @@ function ManageTransactionScreen({ navigation, route }: Props) {
       }
       navigation.goBack();
     } catch (error) {
-      Alert.alert('Could not save', (error as Error).message);
+      Alert.alert('Could not save', reportError(error, 'transaction.save'));
       setSaving(false);
     }
   }

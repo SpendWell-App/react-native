@@ -8,6 +8,7 @@ import { makeThemedStyles } from '../../../theme/themedStyles';
 import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { newId } from '../../../utils/id';
+import { reportError } from '../../../utils/reporting';
 import { pickReceiptImage, receiptUri } from '../utils/receipts';
 import type { ReceiptDraft } from '../utils/receipts';
 
@@ -29,7 +30,7 @@ function ReceiptPicker({ receipts, onChange }: ReceiptPickerProps) {
       }
       onChange([...receipts, { kind: 'new', id: newId(), uri }]);
     } catch (error) {
-      Alert.alert('Could not add receipt', (error as Error).message);
+      Alert.alert('Could not add receipt', reportError(error, 'receipt.pick'));
     }
   }
 
