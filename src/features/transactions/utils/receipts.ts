@@ -1,5 +1,6 @@
 import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import * as Sentry from '@sentry/react-native';
 
 import { api } from '../../../services';
 import type { Attachment } from '../../../types';
@@ -26,6 +27,7 @@ export function toReceiptDrafts(attachments: Attachment[]): ReceiptDraft[] {
 export async function pickReceiptImage(
   source: 'camera' | 'library',
 ): Promise<string | null> {
+  Sentry.addBreadcrumb({ category: 'receipt', message: `picker opened (${source})` });
   if (source === 'camera') {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
@@ -49,7 +51,13 @@ export async function pickReceiptImage(
           preferredAssetRepresentationMode:
             ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
         });
+  // The system picker runs out of process, so a photo it fails to load raises
+  // nothing here - it just comes back empty. This breadcrumb is the only trace.
   if (result.canceled || result.assets.length === 0) {
+    Sentry.addBreadcrumb({
+      category: 'receipt',
+      message: `picker returned no asset (${source}, canceled=${result.canceled})`,
+    });
     return null;
   }
   return result.assets[0].uri;

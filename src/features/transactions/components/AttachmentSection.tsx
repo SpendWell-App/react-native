@@ -10,6 +10,7 @@ import { useTheme } from '../../../theme/useTheme';
 import { api } from '../../../services';
 import { useTransactionsStore } from '../../../stores/useTransactionsStore';
 import { formatDate } from '../../../utils/date';
+import { reportError } from '../../../utils/reporting';
 import { pickReceiptImage } from '../utils/receipts';
 import type { Attachment, Transaction } from '../../../types';
 
@@ -37,7 +38,7 @@ function AttachmentSection({ transaction }: AttachmentSectionProps) {
       const attachment = await api.attachments.upload(tempUri);
       await saveAttachments([...transaction.attachments, attachment]);
     } catch (error) {
-      Alert.alert('Could not add receipt', (error as Error).message);
+      Alert.alert('Could not add receipt', reportError(error, 'receipt.add'));
     }
   }
 
@@ -48,10 +49,14 @@ function AttachmentSection({ transaction }: AttachmentSectionProps) {
         text: 'Remove',
         style: 'destructive',
         onPress: async () => {
-          await api.attachments.remove(attachment);
-          await saveAttachments(
-            transaction.attachments.filter((item) => item.id !== attachment.id),
-          );
+          try {
+            await api.attachments.remove(attachment);
+            await saveAttachments(
+              transaction.attachments.filter((item) => item.id !== attachment.id),
+            );
+          } catch (error) {
+            Alert.alert('Could not remove receipt', reportError(error, 'receipt.remove'));
+          }
         },
       },
     ]);
