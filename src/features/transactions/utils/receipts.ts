@@ -40,7 +40,13 @@ export async function pickReceiptImage(
   }
   const result =
     source === 'camera'
-      ? await ImagePicker.launchCameraAsync({ quality: 0.7 })
+      ? await ImagePicker.launchCameraAsync({
+          quality: 0.7,
+          // Lets the user trim the desk and background off a receipt before it
+          // is uploaded. Android gets a free-form rectangle; iOS only ever
+          // offers a square crop, so no aspect is set.
+          allowsEditing: true,
+        })
       : await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ['images'],
           quality: 0.7,
