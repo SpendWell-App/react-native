@@ -2,6 +2,9 @@
 
 React Native expense tracker built with Expo SDK 57.
 
+See the [React Native style guide](docs/react-native-style-guide.md) for
+component, theme, state and navigation conventions.
+
 ## Local device testing
 
 How the app gets onto a physical phone for development.
