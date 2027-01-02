@@ -54,3 +54,30 @@ signable without a paid developer account):
 ```bash
 npx expo run:ios --device 00008140-000E156A3E29801C
 ```
+
+# Expense Tracker design standards
+
+Make the selected time period, spending total and next action easy to find. Keep transaction entry quick and the ledger easy to scan.
+
+- Align money by the decimal point where practical. Use tabular figures, explicit currency and consistent locale formatting. Preserve stored precision, calculation rules and date boundaries.
+- Distinguish refunds, expenses and income with text or signs as well as colour. Label chart units and give an accessible summary of the same data.
+- Keep amount, date, merchant and category legible at narrow widths. Show validation next to its field and retain entered values on errors.
+- Test zero balances, negative values, long merchant names, large amounts, empty filters and month boundaries. Use fictional transactions only.
+
+## Design workflow
+
+Read existing styles, components and project instructions first. For a new visual direction, consider three approaches and choose the one that best fits the audience and task. Keep small fixes scoped.
+
+- Use Frontend Design for new layouts and Impeccable for critique and refinement when available. Reuse the project's type scale, spacing, colours and components.
+- Establish hierarchy with alignment, typography and whitespace. Avoid decorative cards, gradients and shadows that obscure structure. Use consistent icons and purposeful imagery.
+- Support touch, keyboard navigation, visible focus, high contrast and reduced motion. Keep animations brief and tied to state changes.
+- Review with Web Design Guidelines. Apply Vercel React Best Practices when the project uses React or Next.js.
+
+## Verification
+
+Run the relevant project checks. For UI work, use Visual QA or follow these steps manually.
+
+1. Render the affected flow in a browser with test data. Inspect screenshots at mobile, tablet and desktop widths, such as 390, 768 and 1440 CSS pixels.
+2. Exercise the main interaction with keyboard and pointer. Check text wrapping, focus, contrast, spacing, overflow and empty or error states.
+3. Make a refinement pass, fix issues within scope and inspect the same views again.
+4. Report what was verified and any remaining limitations. If a browser or a named skill is unavailable, complete the checks you can and identify what remains unverified.
