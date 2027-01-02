@@ -18,6 +18,7 @@ function Button({ title, onPress, mode = 'filled', disabled = false }: ButtonPro
   return (
     <View style={[styles.container, disabled && styles.disabled]}>
       <Pressable
+        accessibilityRole="button"
         onPress={onPress}
         disabled={disabled}
         android_ripple={{ color: theme.ripple }}
@@ -46,6 +47,8 @@ const themedStyles = makeThemedStyles((theme) => ({
     opacity: 0.5,
   },
   button: {
+    minHeight: 48,
+    justifyContent: 'center' as const,
     paddingVertical: 12,
     paddingHorizontal: 16,
     alignItems: 'center' as const,

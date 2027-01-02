@@ -66,6 +66,7 @@ function AmountKeypad({ value, onChange, onDone }: AmountKeypadProps) {
         ))}
       </View>
       <Pressable
+        accessibilityRole="button"
         onPress={onDone}
         android_ripple={{ color: theme.ripple }}
         style={({ pressed }) => [styles.done, pressed && styles.pressed]}
@@ -80,6 +81,9 @@ export default AmountKeypad;
 
 const themedStyles = makeThemedStyles((theme) => ({
   panel: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center' as const,
     gap: 10,
     padding: 16,
     backgroundColor: theme.background,
@@ -89,11 +93,12 @@ const themedStyles = makeThemedStyles((theme) => ({
   keys: {
     flexDirection: 'row' as const,
     flexWrap: 'wrap' as const,
+    justifyContent: 'space-between' as const,
     gap: 8,
   },
   key: {
     // Three to a row, whatever the screen width.
-    width: '31.5%',
+    width: '31%',
     paddingVertical: 13,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,

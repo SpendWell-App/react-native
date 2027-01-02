@@ -13,10 +13,17 @@ type DateTimeFieldProps = {
   label: string;
   value: string;
   onChange: (iso: string) => void;
+  inline?: boolean;
   mode?: 'datetime' | 'date';
 };
 
-function DateTimeField({ label, value, onChange, mode = 'datetime' }: DateTimeFieldProps) {
+function DateTimeField({
+  label,
+  value,
+  onChange,
+  inline = false,
+  mode = 'datetime',
+}: DateTimeFieldProps) {
   const theme = useTheme();
   const styles = themedStyles(theme);
   // Android shows date and time as two sequential dialogs; iOS shows one
@@ -51,16 +58,27 @@ function DateTimeField({ label, value, onChange, mode = 'datetime' }: DateTimeFi
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+    <View style={!inline && styles.container}>
+      {!inline && <Text style={styles.label}>{label}</Text>}
       <Pressable
+        accessibilityRole="button"
         onPress={openHandler}
-        style={({ pressed }) => [styles.field, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.field,
+          inline && styles.inline,
+          pressed && styles.pressed,
+        ]}
       >
-        <Text style={styles.value}>
+        {inline && (
+          <IconSymbol name="calendar-clock" size={20} color={theme.textMuted} />
+        )}
+        {inline && <Text style={styles.inlineLabel}>{label}</Text>}
+        <Text style={[styles.value, inline && styles.inlineValue]}>
           {mode === 'date' ? formatDate(value) : formatDateTime(value)}
         </Text>
-        <IconSymbol name="calendar-clock" size={20} color={theme.textMuted} />
+        {!inline && (
+          <IconSymbol name="calendar-clock" size={20} color={theme.textMuted} />
+        )}
       </Pressable>
       {picker ? (
         <DateTimePicker
@@ -96,6 +114,22 @@ const themedStyles = makeThemedStyles((theme) => ({
     borderRadius: theme.radii.control,
     paddingHorizontal: 12,
     paddingVertical: 10,
+  },
+  inline: {
+    minHeight: 54,
+    backgroundColor: theme.background,
+    borderWidth: 0,
+    borderBottomWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 0,
+    gap: 10,
+  },
+  inlineLabel: { ...font(theme), color: theme.textMuted, fontSize: 15 },
+  inlineValue: {
+    flex: 1,
+    textAlign: 'right' as const,
+    ...font(theme, 'semibold'),
+    fontSize: 15,
   },
   pressed: {
     opacity: 0.75,

@@ -2,15 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {
-  InstrumentSerif_400Regular,
   useFonts,
-} from '@expo-google-fonts/instrument-serif';
-import {
-  SpaceGrotesk_400Regular,
-  SpaceGrotesk_500Medium,
-  SpaceGrotesk_600SemiBold,
-  SpaceGrotesk_700Bold,
-} from '@expo-google-fonts/space-grotesk';
+  DMSans_400Regular,
+  DMSans_500Medium,
+  DMSans_600SemiBold,
+  DMSans_700Bold,
+} from '@expo-google-fonts/dm-sans';
 import {
   createNavigationContainerRef,
   DarkTheme,
@@ -70,11 +67,10 @@ function App() {
   // faces load whichever variant wins: the hook cannot be called
   // conditionally, and the flag is not settled this early anyway.
   const [fontsLoaded] = useFonts({
-    InstrumentSerif_400Regular,
-    SpaceGrotesk_400Regular,
-    SpaceGrotesk_500Medium,
-    SpaceGrotesk_600SemiBold,
-    SpaceGrotesk_700Bold,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
   });
   const uiFlag = useFeatureFlag(UI_VARIANT_FLAG);
   const variantResolved = useUiVariantStore((state) => state.resolved);

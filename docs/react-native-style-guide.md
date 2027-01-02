@@ -62,7 +62,7 @@ style array at the call site.
 | Corners | `theme.radii.card`, `.control`, `.field` or `.pill` |
 
 Use [font](../src/theme/typography.ts) for text. Classic uses system weights.
-Ledger uses Space Grotesk for body text and Instrument Serif for `display`.
+Ledger uses DM Sans with bold display figures in Mint and Midnight.
 Adding `fontWeight` to a loaded family can make Android apply the weight
 twice. Use `theme.isDark` when a platform API needs the colour scheme.
 
