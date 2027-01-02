@@ -92,9 +92,12 @@ export default LedgerTabBar;
 
 const themedStyles = makeThemedStyles((theme) => ({
   bar: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center' as const,
     flexDirection: 'row' as const,
     alignItems: 'flex-start' as const,
-    backgroundColor: theme.surface,
+    backgroundColor: theme.background,
     borderTopWidth: 1,
     borderTopColor: theme.border,
     paddingTop: 10,
@@ -102,6 +105,7 @@ const themedStyles = makeThemedStyles((theme) => ({
   tab: {
     flex: 1,
     alignItems: 'center' as const,
+    minHeight: 48,
     gap: 4,
     paddingVertical: 4,
   },
@@ -109,21 +113,17 @@ const themedStyles = makeThemedStyles((theme) => ({
     flex: 1,
     alignItems: 'center' as const,
   },
-  // Lifted out of the bar so the bar itself stays a thin rule of controls.
   fab: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    marginTop: -26,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     backgroundColor: theme.primary,
-    borderWidth: 4,
-    borderColor: theme.surface,
   },
   label: {
     ...font(theme),
-    fontSize: 10,
+    fontSize: 12,
     color: theme.textMuted,
   },
   labelActive: {

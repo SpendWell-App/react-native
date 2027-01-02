@@ -21,11 +21,11 @@ const SYSTEM_FONTS: ThemeFonts = {
 };
 
 const LEDGER_FONTS: ThemeFonts = {
-  regular: 'SpaceGrotesk_400Regular',
-  medium: 'SpaceGrotesk_500Medium',
-  semibold: 'SpaceGrotesk_600SemiBold',
-  bold: 'SpaceGrotesk_700Bold',
-  display: 'InstrumentSerif_400Regular',
+  regular: 'DMSans_400Regular',
+  medium: 'DMSans_500Medium',
+  semibold: 'DMSans_600SemiBold',
+  bold: 'DMSans_700Bold',
+  display: 'DMSans_700Bold',
 };
 
 const CLASSIC_RADII: ThemeRadii = {
@@ -36,7 +36,7 @@ const CLASSIC_RADII: ThemeRadii = {
 };
 
 const LEDGER_RADII: ThemeRadii = {
-  card: 18,
+  card: 22,
   control: 14,
   field: 14,
   pill: 999,
@@ -105,49 +105,46 @@ export const darkTheme: Theme = {
 };
 
 // ---------- Ledger ----------
-// Warm paper and ink with a deep pine primary. Expense amounts are plain ink
-// rather than red here; red is kept for over-budget and overdrawn, so a
-// warning colour means something when it appears.
-
+// Ledger uses Mint by day and Midnight by night. Keep expenses neutral
+// so the warning colour is reserved for deficits and validation.
 export const ledgerLightTheme: Theme = {
   fonts: LEDGER_FONTS,
   radii: LEDGER_RADII,
   isDark: false,
-  primary: '#12503C',
-  primarySoft: '#E4EDE6',
-  accent: '#DCE96A',
-  background: '#F3EFE7',
-  surface: '#FCFAF6',
-  text: '#171310',
-  textMuted: '#736B60',
-  border: '#E4DCCE',
-  income: '#00784E',
-  expense: '#171310',
+  primary: '#006148',
+  primarySoft: '#C9F4DA',
+  accent: '#C9F4DA',
+  background: '#FCFDFA',
+  surface: '#FFFFFF',
+  text: '#102F26',
+  textMuted: '#566C63',
+  border: '#DEE6DF',
+  income: '#007050',
+  expense: '#102F26',
   transfer: '#3350B8',
-  danger: '#B3341F',
-  ripple: '#E0D8CA',
-  onPrimary: '#FCFAF6',
+  danger: '#A72E1B',
+  ripple: '#E0EFE6',
+  onPrimary: '#FFFFFF',
 };
 
 export const ledgerDarkTheme: Theme = {
   fonts: LEDGER_FONTS,
   radii: LEDGER_RADII,
   isDark: true,
-  primary: '#4E9E7F',
-  primarySoft: '#23372E',
-  accent: '#DCE96A',
-  background: '#17140F',
-  surface: '#201C16',
-  text: '#F2EDE4',
-  textMuted: '#A79D8F',
-  border: '#332D25',
-  income: '#4FB98A',
-  expense: '#F2EDE4',
-  transfer: '#7C90DD',
-  danger: '#E4705A',
-  ripple: '#3B342B',
-  // The lighter pine needs dark type on it to stay legible.
-  onPrimary: '#10201A',
+  primary: '#BFBBFF',
+  primarySoft: '#282A41',
+  accent: '#282A41',
+  background: '#151622',
+  surface: '#232536',
+  text: '#F7F7FF',
+  textMuted: '#B5B5CA',
+  border: '#38394D',
+  income: '#78E0C3',
+  expense: '#F7F7FF',
+  transfer: '#93C6FF',
+  danger: '#FF998F',
+  ripple: '#393951',
+  onPrimary: '#211E40',
 };
 
 // Category/account color choices — readable on both themes.

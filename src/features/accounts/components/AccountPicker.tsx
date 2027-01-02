@@ -24,12 +24,12 @@ function AccountPicker({ value, onChange, excludeId }: AccountPickerProps) {
       {selectable.map((account) => (
         <Pressable
           key={account.id}
+          accessibilityRole="button"
+          accessibilityState={{ selected: account.id === value }}
           onPress={() => onChange(account.id)}
           style={[styles.chip, account.id === value && styles.chipActive]}
         >
-          <Text
-            style={[styles.label, account.id === value && styles.labelActive]}
-          >
+          <Text style={[styles.label, account.id === value && styles.labelActive]}>
             {account.name}
           </Text>
         </Pressable>
@@ -47,6 +47,9 @@ const themedStyles = makeThemedStyles((theme) => ({
     gap: 6,
   },
   chip: {
+    minHeight: 44,
+    justifyContent: 'center' as const,
+    maxWidth: '100%',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: theme.radii.pill,

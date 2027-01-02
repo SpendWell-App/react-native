@@ -1,5 +1,18 @@
 import { useLayoutEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import {
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  TextInput,
+  Pressable,
+  ScrollView,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderHeight } from '@react-navigation/elements';
 
 import AmountKeypad from '../../components/AmountKeypad';
 import ReceiptPicker from '../../components/ReceiptPicker';
@@ -7,10 +20,10 @@ import SplitEditor, { splitsTotalMinor } from '../../components/SplitEditor';
 import type { SplitDraft } from '../../components/SplitRow';
 import Button from '../../../../components/ui/Button';
 import DateTimeField from '../../../../components/ui/DateTimeField';
-import FormRow from '../../../../components/ui/FormRow';
-import TextField from '../../../../components/ui/TextField';
+import MoneyHeading from '../../../../components/ui/MoneyHeading';
+import IconSymbol from '../../../../components/ui/IconSymbol';
 import AccountPicker from '../../../accounts/components/AccountPicker';
-import CategoryPicker from '../../../categories/components/CategoryPicker';
+import CategoryShortcuts from '../../../categories/components/CategoryShortcuts';
 import { CURRENCY } from '../../../../constants/currencies';
 import { makeThemedStyles } from '../../../../theme/themedStyles';
 import { font } from '../../../../theme/typography';
@@ -29,10 +42,13 @@ type Props = RootStackScreenProps<'ManageTransaction'>;
 function ManageTransactionScreen({ navigation, route }: Props) {
   const theme = useTheme();
   const styles = themedStyles(theme);
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const transactionId = route.params?.transactionId;
   const accounts = useAccountsStore((state) => state.accounts);
   const transactions = useTransactionsStore((state) => state.transactions);
-  const { addTransaction, updateTransaction } = useTransactionsStore();
+  const addTransaction = useTransactionsStore((state) => state.addTransaction);
+  const updateTransaction = useTransactionsStore((state) => state.updateTransaction);
   const edited = transactions.find((item) => item.id === transactionId);
 
   const [type, setType] = useState<'expense' | 'income'>(
@@ -42,12 +58,12 @@ function ManageTransactionScreen({ navigation, route }: Props) {
     edited ? (edited.amountMinor / 100).toFixed(2) : '',
   );
   const [accountId, setAccountId] = useState<string | null>(
-    edited?.accountId ?? accounts[0]?.id ?? null,
+    edited?.accountId ?? accounts.find((item) => !item.isArchived)?.id ?? null,
   );
   const [categoryId, setCategoryId] = useState<string | null>(
     edited?.categoryId ?? null,
   );
-  const [isSplit, setIsSplit] = useState((edited?.splits.length ?? 0) > 0);
+  const [splitEnabled, setIsSplit] = useState((edited?.splits.length ?? 0) > 0);
   const [splits, setSplits] = useState<SplitDraft[]>(
     edited?.splits.map((split) => ({
       id: split.id,
@@ -66,8 +82,13 @@ function ManageTransactionScreen({ navigation, route }: Props) {
   // Open on a new entry, because the amount is the first thing anyone types.
   const [keypadOpen, setKeypadOpen] = useState(transactionId === undefined);
 
+  const [accountsOpen, setAccountsOpen] = useState(false);
+  const [receiptsOpen, setReceiptsOpen] = useState(false);
+  const [attempted, setAttempted] = useState(false);
   const amountMinor = parseAmountInput(amount);
   const account = accounts.find((item) => item.id === accountId);
+  // Keep the split draft when switching tabs, but only apply it to expenses.
+  const isSplit = type === 'expense' && splitEnabled;
   const splitsAssigned = splitsTotalMinor(splits);
   const splitsValid =
     !isSplit ||
@@ -89,6 +110,8 @@ function ManageTransactionScreen({ navigation, route }: Props) {
   }, [navigation, transactionId]);
 
   async function saveHandler() {
+    Keyboard.dismiss();
+    setAttempted(true);
     if (!canSave || !account || amountMinor === null) {
       return;
     }
@@ -130,10 +153,19 @@ function ManageTransactionScreen({ navigation, route }: Props) {
   }
 
   return (
-    <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={headerHeight}
+      style={[styles.screen, { paddingBottom: insets.bottom }]}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.toggle}>
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: type === 'expense' }}
             onPress={() => setType('expense')}
             style={[styles.toggleOption, type === 'expense' && styles.toggleActive]}
           >
@@ -147,6 +179,8 @@ function ManageTransactionScreen({ navigation, route }: Props) {
             </Text>
           </Pressable>
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: type === 'income' }}
             onPress={() => setType('income')}
             style={[styles.toggleOption, type === 'income' && styles.toggleActive]}
           >
@@ -161,47 +195,86 @@ function ManageTransactionScreen({ navigation, route }: Props) {
           </Pressable>
         </View>
 
-        {/* The amount is the screen, not a field in it. */}
         <Pressable
-          onPress={() => setKeypadOpen(true)}
+          onPress={() => {
+            Keyboard.dismiss();
+            setKeypadOpen(true);
+          }}
           accessibilityRole="button"
-          accessibilityLabel="Edit amount"
+          accessibilityLabel={'Edit amount, ' + formatMinor(amountMinor ?? 0)}
           style={styles.amountArea}
         >
-          <Text
-            style={[
-              styles.amount,
-              amountMinor === null && styles.amountEmpty,
-              type === 'income' && amountMinor !== null && styles.amountIncome,
-            ]}
-          >
-            {amountMinor === null ? formatMinor(0) : formatMinor(amountMinor)}
-          </Text>
+          <MoneyHeading
+            amountMinor={amountMinor ?? 0}
+            size={52}
+            color={
+              amountMinor === null
+                ? theme.textMuted
+                : type === 'income'
+                  ? theme.income
+                  : theme.text
+            }
+          />
           <Text style={styles.amountHint}>
-            {keypadOpen ? 'Tap Done when finished' : 'Tap to edit'}
+            {keypadOpen ? 'Tap Done when finished' : 'Edit amount'}
           </Text>
         </Pressable>
 
-        <TextField
-          label="Title"
-          value={title}
-          onChangeText={setTitle}
-          placeholder="Lunch"
-        />
-        <FormRow label="Account">
-          <AccountPicker value={accountId} onChange={setAccountId} />
-        </FormRow>
-        <DateTimeField label="Date & time" value={date} onChange={setDate} />
-        <TextField
-          label="Description (optional)"
-          value={description}
-          onChangeText={setDescription}
-        />
-
+        {attempted && !amountMinor && (
+          <Text style={styles.error}>Enter an amount above £0.00.</Text>
+        )}
+        {!isSplit && (
+          <CategoryShortcuts value={categoryId} onChange={setCategoryId} />
+        )}
+        <View style={styles.field}>
+          <IconSymbol name="format-align-left" size={19} color={theme.textMuted} />
+          <Text style={styles.label}>Title</Text>
+          <TextInput
+            accessibilityLabel="Title"
+            style={styles.input}
+            value={title}
+            onChangeText={setTitle}
+            onFocus={() => setKeypadOpen(false)}
+            placeholder="Lunch"
+            placeholderTextColor={theme.textMuted}
+          />
+        </View>
+        {attempted && !title.trim() && (
+          <Text style={styles.error}>Enter a title.</Text>
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: accountsOpen }}
+          style={styles.field}
+          onPress={() => setAccountsOpen(!accountsOpen)}
+        >
+          <IconSymbol name="wallet-outline" size={19} color={theme.textMuted} />
+          <Text style={styles.label}>Account</Text>
+          <Text style={styles.input}>{account?.name ?? 'Select account'}</Text>
+          <IconSymbol
+            name={accountsOpen ? 'chevron-up' : 'chevron-right'}
+            size={18}
+          />
+        </Pressable>
+        {accountsOpen && (
+          <AccountPicker
+            value={accountId}
+            onChange={(id) => {
+              setAccountId(id);
+              setAccountsOpen(false);
+            }}
+          />
+        )}
+        {attempted && !account && (
+          <Text style={styles.error}>Choose an account.</Text>
+        )}
+        <DateTimeField inline label="Date & time" value={date} onChange={setDate} />
         {type === 'expense' ? (
-          <View style={styles.splitToggle}>
+          <View style={styles.field}>
+            <IconSymbol name="call-split" size={19} color={theme.textMuted} />
             <Text style={styles.splitToggleLabel}>Split across categories</Text>
             <Switch
+              accessibilityLabel="Split across categories"
               value={isSplit}
               onValueChange={(value) => {
                 setIsSplit(value);
@@ -213,22 +286,50 @@ function ManageTransactionScreen({ navigation, route }: Props) {
             />
           </View>
         ) : null}
-        {isSplit && type === 'expense' ? (
-          <SplitEditor splits={splits} onChange={setSplits} totalMinor={amountMinor} />
-        ) : (
-          <FormRow label="Category">
-            <CategoryPicker value={categoryId} onChange={setCategoryId} />
-          </FormRow>
-        )}
-        <FormRow label="Receipts">
-          <ReceiptPicker receipts={receipts} onChange={setReceipts} />
-        </FormRow>
 
-        <Button
-          title={transactionId ? 'Save changes' : 'Add entry'}
-          onPress={saveHandler}
-          disabled={!canSave || saving}
-        />
+        {isSplit && (
+          <>
+            <SplitEditor
+              splits={splits}
+              onChange={setSplits}
+              totalMinor={amountMinor}
+            />
+            {attempted &&
+              (!splits.length || splits.some((split) => !split.categoryId)) && (
+                <Text style={styles.error}>Choose a category for each split.</Text>
+              )}
+          </>
+        )}
+        <View style={styles.field}>
+          <IconSymbol name="note-edit-outline" size={19} color={theme.textMuted} />
+          <Text style={styles.label}>Description</Text>
+          <TextInput
+            accessibilityLabel="Description"
+            style={styles.input}
+            value={description}
+            onChangeText={setDescription}
+            onFocus={() => setKeypadOpen(false)}
+            placeholder="Add note"
+            placeholderTextColor={theme.primary}
+          />
+        </View>
+        <Pressable
+          style={styles.field}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: receiptsOpen }}
+          onPress={() => setReceiptsOpen(!receiptsOpen)}
+        >
+          <IconSymbol name="paperclip" size={19} color={theme.textMuted} />
+          <Text style={styles.label}>Receipts</Text>
+          <Text style={[styles.input, styles.action]}>
+            {receiptsOpen
+              ? 'Close'
+              : receipts.length
+                ? receipts.length + ' attached'
+                : 'Attach'}
+          </Text>
+        </Pressable>
+        {receiptsOpen && <ReceiptPicker receipts={receipts} onChange={setReceipts} />}
       </ScrollView>
 
       {keypadOpen ? (
@@ -237,8 +338,16 @@ function ManageTransactionScreen({ navigation, route }: Props) {
           onChange={setAmount}
           onDone={() => setKeypadOpen(false)}
         />
-      ) : null}
-    </View>
+      ) : (
+        <View style={styles.save}>
+          <Button
+            title={transactionId ? 'Save changes' : 'Add ' + type}
+            onPress={saveHandler}
+            disabled={saving}
+          />
+        </View>
+      )}
+    </KeyboardAvoidingView>
   );
 }
 
@@ -250,7 +359,11 @@ const themedStyles = makeThemedStyles((theme) => ({
     backgroundColor: theme.background,
   },
   content: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center' as const,
     paddingBottom: 32,
   },
   toggle: {
@@ -263,51 +376,66 @@ const themedStyles = makeThemedStyles((theme) => ({
   toggleOption: {
     flex: 1,
     alignItems: 'center' as const,
-    paddingVertical: 9,
+    minHeight: 48,
+    justifyContent: 'center' as const,
     borderRadius: theme.radii.pill,
   },
   toggleActive: {
-    backgroundColor: theme.surface,
+    backgroundColor: theme.primary,
   },
   toggleLabel: {
     ...font(theme),
-    fontSize: 13,
+    fontSize: 15,
     color: theme.textMuted,
   },
   toggleLabelActive: {
     ...font(theme, 'bold'),
-    color: theme.text,
+    color: theme.onPrimary,
   },
   amountArea: {
     alignItems: 'center' as const,
     gap: 6,
-    paddingVertical: 24,
-  },
-  amount: {
-    ...font(theme, 'display'),
-    fontSize: 56,
-    color: theme.text,
-  },
-  amountEmpty: {
-    color: theme.textMuted,
-  },
-  amountIncome: {
-    color: theme.income,
+    paddingVertical: 14,
+    marginVertical: 16,
+    backgroundColor: theme.primarySoft,
+    borderRadius: theme.radii.card,
   },
   amountHint: {
     ...font(theme),
-    fontSize: 12,
-    color: theme.textMuted,
+    fontSize: 14,
+    color: theme.primary,
   },
-  splitToggle: {
+
+  field: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    marginBottom: 12,
+    gap: 10,
+    minHeight: 54,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.border,
   },
-  splitToggleLabel: {
-    ...font(theme),
+  label: { ...font(theme), fontSize: 15, color: theme.textMuted },
+  input: {
+    ...font(theme, 'semibold'),
     fontSize: 15,
     color: theme.text,
+    textAlign: 'right' as const,
+    flex: 1,
+    paddingVertical: 12,
+  },
+  splitToggleLabel: { ...font(theme), fontSize: 15, color: theme.textMuted, flex: 1 },
+  action: { color: theme.primary },
+  save: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    maxWidth: 680,
+    width: '100%',
+    alignSelf: 'center' as const,
+  },
+  error: {
+    ...font(theme, 'medium'),
+    color: theme.danger,
+    fontSize: 14,
+    marginVertical: 6,
   },
 }));

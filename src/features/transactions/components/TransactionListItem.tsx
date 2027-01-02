@@ -6,15 +6,23 @@ import { font } from '../../../theme/typography';
 import { useTheme } from '../../../theme/useTheme';
 import { useAccountsStore } from '../../../stores/useAccountsStore';
 import { useCategoriesStore } from '../../../stores/useCategoriesStore';
+import { formatDate } from '../../../utils/date';
 import { formatMinor } from '../../../utils/currency';
 import type { Transaction } from '../../../types';
 
 type TransactionListItemProps = {
   transaction: Transaction;
+  ledger?: boolean;
+  showDate?: boolean;
   onPress: () => void;
 };
 
-function TransactionListItem({ transaction, onPress }: TransactionListItemProps) {
+function TransactionListItem({
+  transaction,
+  onPress,
+  ledger = false,
+  showDate = false,
+}: TransactionListItemProps) {
   const theme = useTheme();
   const styles = themedStyles(theme);
   const accounts = useAccountsStore((state) => state.accounts);
@@ -34,10 +42,13 @@ function TransactionListItem({ transaction, onPress }: TransactionListItemProps)
     subtitle = `${account?.name ?? '?'} → ${toAccount?.name ?? '?'}`;
   } else if (isSplit) {
     iconName = 'call-split';
-    iconColor = theme.accent;
+    iconColor = ledger ? theme.primary : theme.accent;
   } else if (category) {
     iconName = category.iconName;
     iconColor = category.colorHex;
+    if (ledger) {
+      subtitle = showDate ? category.name : category.name + ' · ' + subtitle;
+    }
   }
 
   const signedAmount =
@@ -46,27 +57,49 @@ function TransactionListItem({ transaction, onPress }: TransactionListItemProps)
       : formatMinor(-transaction.amountMinor);
 
   return (
-    <View style={styles.container}>
+    <View style={!ledger && styles.container}>
       <Pressable
+        accessibilityRole="button"
         onPress={onPress}
         android_ripple={{ color: theme.ripple }}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.row,
+          ledger && styles.ledgerRow,
+          pressed && styles.pressed,
+        ]}
       >
-        <View style={[styles.iconCircle, { backgroundColor: iconColor }]}>
-          <IconSymbol name={iconName} size={18} color="#FFFFFF" />
+        <View
+          style={[
+            styles.iconCircle,
+            ledger && styles.ledgerIcon,
+            { backgroundColor: ledger ? iconColor + '25' : iconColor },
+          ]}
+        >
+          <IconSymbol
+            name={iconName}
+            size={ledger ? 21 : 18}
+            color={ledger ? theme.text : '#FFFFFF'}
+          />
         </View>
         <View style={styles.details}>
-          <Text style={styles.description} numberOfLines={1}>
+          <Text
+            style={[styles.description, ledger && styles.ledgerTitle]}
+            numberOfLines={ledger ? 2 : 1}
+          >
             {transaction.title}
           </Text>
-          <Text style={styles.subtitle} numberOfLines={1}>
+          <Text style={styles.subtitle} numberOfLines={ledger ? 2 : 1}>
             {subtitle}
+            {showDate ? ' · ' + formatDate(transaction.date) : ''}
             {isSplit ? ` · split ×${transaction.splits.length}` : ''}
           </Text>
         </View>
         <Text
+          numberOfLines={ledger ? 1 : undefined}
+          adjustsFontSizeToFit={ledger}
           style={[
             styles.amount,
+            ledger && styles.ledgerMoney,
             transaction.type === 'income' && styles.amountIncome,
             transaction.type === 'expense' && styles.amountExpense,
           ]}
@@ -97,9 +130,25 @@ const themedStyles = makeThemedStyles((theme) => ({
     borderRadius: theme.radii.card,
     padding: 12,
   },
+  ledgerRow: {
+    backgroundColor: theme.background,
+    borderWidth: 0,
+    borderBottomWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 0,
+    minHeight: 72,
+  },
+  ledgerTitle: { ...font(theme, 'bold'), fontSize: 16 },
+  ledgerMoney: {
+    fontVariant: ['tabular-nums' as const],
+    fontSize: 16,
+    maxWidth: '52%',
+    textAlign: 'right' as const,
+  },
   pressed: {
     opacity: 0.75,
   },
+  ledgerIcon: { width: 42, height: 42, borderRadius: 21 },
   iconCircle: {
     width: 34,
     height: 34,

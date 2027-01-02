@@ -7,10 +7,15 @@ import { useCategoriesStore } from '../../../stores/useCategoriesStore';
 
 type CategoryPickerProps = {
   value: string | null;
+  useThemeColor?: boolean;
   onChange: (categoryId: string) => void;
 };
 
-function CategoryPicker({ value, onChange }: CategoryPickerProps) {
+function CategoryPicker({
+  value,
+  onChange,
+  useThemeColor = false,
+}: CategoryPickerProps) {
   const theme = useTheme();
   const styles = themedStyles(theme);
   const categories = useCategoriesStore((state) => state.categories);
@@ -25,16 +30,26 @@ function CategoryPicker({ value, onChange }: CategoryPickerProps) {
         return [parent, ...children].map((category) => (
           <Pressable
             key={category.id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: category.id === value }}
             onPress={() => onChange(category.id)}
             style={[
               styles.chip,
-              category.id === value && { backgroundColor: category.colorHex },
+              category.id === value && {
+                backgroundColor: useThemeColor ? theme.primary : category.colorHex,
+              },
             ]}
           >
             <Text
-              style={[styles.label, category.id === value && styles.labelActive]}
+              style={[
+                styles.label,
+                category.id === value && styles.labelActive,
+                category.id === value && useThemeColor && { color: theme.onPrimary },
+              ]}
             >
-              {category.parentId ? `${parent.name} › ${category.name}` : category.name}
+              {category.parentId
+                ? `${parent.name} › ${category.name}`
+                : category.name}
             </Text>
           </Pressable>
         ));
@@ -52,6 +67,9 @@ const themedStyles = makeThemedStyles((theme) => ({
     gap: 6,
   },
   chip: {
+    minHeight: 44,
+    justifyContent: 'center' as const,
+    maxWidth: '100%',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: theme.radii.pill,

@@ -177,6 +177,7 @@ function TransactionsListScreen({ navigation }: Props) {
           )}
           renderItem={({ item }) => (
             <TransactionListItem
+              ledger
               transaction={item}
               onPress={() =>
                 navigation.navigate('TransactionDetail', { transactionId: item.id })
@@ -209,6 +210,9 @@ export default TransactionsListScreen;
 
 const themedStyles = makeThemedStyles((theme) => ({
   screen: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center' as const,
     flex: 1,
     backgroundColor: theme.background,
   },
